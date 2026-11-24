@@ -3,46 +3,91 @@
  Komputasi Paralel dan Sistem Terdistribusi
  Informatika, Universitas Siliwangi
  Tema: 16 - Distributed Data Compression
- Kelompok: Kelompok 3
+ Kelompok: Kelompok 12
  Anggota:
-   - Raden Anissa (247006111010)
+   - Raden Annisa Dwi Mulyana (247006111010)
    - Shafa Rabbani Fityatul Mukarramah (247006111020)
    - Zheka Baila Arkan (247006111152)
 ============================================================
-LAN: jalankan 1 Worker di node menuju 0.0.0.0:64994
-E6-w1-p1-dynamic-r1-20261122T095446502218: workers=1 procs=1 time_s=270.069886 tasks=513 verify=True
-LAN: jalankan 2 Worker di node menuju 0.0.0.0:65059
-E6-w2-p1-dynamic-r1-20261122T095952958718: workers=2 procs=1 time_s=174.557166 tasks=513 verify=True
-LAN: jalankan 4 Worker di node menuju 0.0.0.0:65101
-E6-w4-p1-dynamic-r1-20261122T100323450745: workers=4 procs=1 time_s=119.868674 tasks=513 verify=True
-LAN: jalankan 6 Worker di node menuju 0.0.0.0:65176
-E6-w6-p1-dynamic-r1-20261122T100559784878: workers=6 procs=1 time_s=87.156382 tasks=513 verify=True
-LAN: jalankan 9 Worker di node menuju 0.0.0.0:65204
-E6-w9-p1-dynamic-r1-20261122T100803593433: workers=9 procs=1 time_s=87.81071 tasks=513 verify=True
-LAN: jalankan 1 Worker di node menuju 0.0.0.0:65246
-E6-w1-p1-dynamic-r2-20261122T101008474843: workers=1 procs=1 time_s=255.180588 tasks=513 verify=True
-LAN: jalankan 2 Worker di node menuju 0.0.0.0:65358
-E6-w2-p1-dynamic-r2-20261122T101459015260: workers=2 procs=1 time_s=130.224855 tasks=513 verify=True
-LAN: jalankan 4 Worker di node menuju 0.0.0.0:65452
-E6-w4-p1-dynamic-r2-20261122T101745465140: workers=4 procs=1 time_s=100.200251 tasks=513 verify=True
-LAN: jalankan 6 Worker di node menuju 0.0.0.0:65526
-E6-w6-p1-dynamic-r2-20261122T102002100167: workers=6 procs=1 time_s=86.183001 tasks=513 verify=True
-LAN: jalankan 9 Worker di node menuju 0.0.0.0:49218
-E6-w9-p1-dynamic-r2-20261122T102205302889: workers=9 procs=1 time_s=87.094193 tasks=513 verify=True
-LAN: jalankan 1 Worker di node menuju 0.0.0.0:49294
-E6-w1-p1-dynamic-r3-20261122T102409928723: workers=1 procs=1 time_s=216.192131 tasks=513 verify=True
-LAN: jalankan 2 Worker di node menuju 0.0.0.0:49427
-E6-w2-p1-dynamic-r3-20261122T102821231522: workers=2 procs=1 time_s=116.723 tasks=513 verify=True
-LAN: jalankan 4 Worker di node menuju 0.0.0.0:49507
-E6-w4-p1-dynamic-r3-20261122T103053149441: workers=4 procs=1 time_s=75.941657 tasks=513 verify=True
-LAN: jalankan 6 Worker di node menuju 0.0.0.0:49564
-E6-w6-p1-dynamic-r3-20261122T103244664977: workers=6 procs=1 time_s=64.494974 tasks=513 verify=True
-LAN: jalankan 9 Worker di node menuju 0.0.0.0:49631
-E6-w9-p1-dynamic-r3-20261122T103424956470: workers=9 procs=1 time_s=63.052916 tasks=513 verify=True
+LAN: run E6 memakai 1 Worker ke port 53933
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: menunggu 1 Worker terdaftar (maks 600 detik)
+LAN: 1 Worker terdaftar, run dimulai
+E6-w1-p1-dynamic-r1-20261124T181318155602: workers=1 procs=1 time_s=119.123707 tasks=257 verify=True
+LAN: run E6 memakai 2 Worker ke port 54010
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: menunggu 2 Worker terdaftar (maks 600 detik)
+LAN: 2 Worker terdaftar, run dimulai
+E6-w2-p1-dynamic-r1-20261124T181530398556: workers=2 procs=1 time_s=78.018031 tasks=257 verify=True
+LAN: run E6 memakai 4 Worker ke port 54078
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: menunggu 4 Worker terdaftar (maks 600 detik)
+LAN: 4 Worker terdaftar, run dimulai
+E6-w4-p1-dynamic-r1-20261124T181701759170: workers=4 procs=1 time_s=53.852625 tasks=257 verify=True
+LAN: run E6 memakai 6 Worker ke port 54124
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: menunggu 6 Worker terdaftar (maks 600 detik)
+LAN: 6 Worker terdaftar, run dimulai
+E6-w6-p1-dynamic-r1-20261124T181809073426: workers=6 procs=1 time_s=38.948637 tasks=257 verify=True
+LAN: run E6 memakai 9 Worker ke port 54165
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: menunggu 9 Worker terdaftar (maks 600 detik)
+LAN: 9 Worker terdaftar, run dimulai
+E6-w9-p1-dynamic-r1-20261124T181901906711: workers=9 procs=1 time_s=33.589594 tasks=257 verify=True
+LAN: run E6 memakai 1 Worker ke port 54200
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: menunggu 1 Worker terdaftar (maks 600 detik)
+LAN: 1 Worker terdaftar, run dimulai
+E6-w1-p1-dynamic-r2-20261124T181949663184: workers=1 procs=1 time_s=117.709732 tasks=257 verify=True
+LAN: run E6 memakai 2 Worker ke port 54285
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: menunggu 2 Worker terdaftar (maks 600 detik)
+LAN: 2 Worker terdaftar, run dimulai
+E6-w2-p1-dynamic-r2-20261124T182200371507: workers=2 procs=1 time_s=76.620471 tasks=257 verify=True
+LAN: run E6 memakai 4 Worker ke port 54332
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: menunggu 4 Worker terdaftar (maks 600 detik)
+LAN: 4 Worker terdaftar, run dimulai
+E6-w4-p1-dynamic-r2-20261124T182330099441: workers=4 procs=1 time_s=52.809654 tasks=257 verify=True
+LAN: run E6 memakai 6 Worker ke port 54380
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: menunggu 6 Worker terdaftar (maks 600 detik)
+LAN: 6 Worker terdaftar, run dimulai
+E6-w6-p1-dynamic-r2-20261124T182436395637: workers=6 procs=1 time_s=39.427342 tasks=257 verify=True
+LAN: run E6 memakai 9 Worker ke port 54424
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: menunggu 9 Worker terdaftar (maks 600 detik)
+LAN: 9 Worker terdaftar, run dimulai
+E6-w9-p1-dynamic-r2-20261124T182529774497: workers=9 procs=1 time_s=33.660274 tasks=257 verify=True
+LAN: run E6 memakai 1 Worker ke port 54469
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: menunggu 1 Worker terdaftar (maks 600 detik)
+LAN: 1 Worker terdaftar, run dimulai
+E6-w1-p1-dynamic-r3-20261124T182618204364: workers=1 procs=1 time_s=119.116718 tasks=257 verify=True
+LAN: run E6 memakai 2 Worker ke port 54543
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: menunggu 2 Worker terdaftar (maks 600 detik)
+LAN: 2 Worker terdaftar, run dimulai
+E6-w2-p1-dynamic-r3-20261124T182830235087: workers=2 procs=1 time_s=77.773593 tasks=257 verify=True
+LAN: run E6 memakai 4 Worker ke port 54589
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: menunggu 4 Worker terdaftar (maks 600 detik)
+LAN: 4 Worker terdaftar, run dimulai
+E6-w4-p1-dynamic-r3-20261124T183001114720: workers=4 procs=1 time_s=49.596178 tasks=257 verify=True
+LAN: run E6 memakai 6 Worker ke port 54636
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: menunggu 6 Worker terdaftar (maks 600 detik)
+LAN: 6 Worker terdaftar, run dimulai
+E6-w6-p1-dynamic-r3-20261124T183104126610: workers=6 procs=1 time_s=36.757638 tasks=257 verify=True
+LAN: run E6 memakai 9 Worker ke port 54679
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: menunggu 9 Worker terdaftar (maks 600 detik)
+LAN: 9 Worker terdaftar, run dimulai
+E6-w9-p1-dynamic-r3-20261124T183154387614: workers=9 procs=1 time_s=33.237584 tasks=257 verify=True
 exp          : E6
 mode         : lan
 runs         : 15
-baseline_s   : 197.118879
+baseline_s   : 84.322284
 summary      : results/summary.csv
 figures      : 6 berkas di results/figures
 BENCH OK

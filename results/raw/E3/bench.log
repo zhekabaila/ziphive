@@ -3,22 +3,31 @@
  Komputasi Paralel dan Sistem Terdistribusi
  Informatika, Universitas Siliwangi
  Tema: 16 - Distributed Data Compression
- Kelompok: Kelompok 3
+ Kelompok: Kelompok 12
  Anggota:
-   - Raden Anissa (247006111010)
+   - Raden Annisa Dwi Mulyana (247006111010)
    - Shafa Rabbani Fityatul Mukarramah (247006111020)
    - Zheka Baila Arkan (247006111152)
 ============================================================
-LAN: jalankan 9 Worker di node menuju 0.0.0.0:63774
-E3-w9-p1-dynamic-r1-20261122T091424151809: workers=9 procs=1 time_s=58.533495 tasks=513 verify=True
-LAN: jalankan 9 Worker di node menuju 0.0.0.0:63827
-E3-w9-p1-dynamic-r2-20261122T091600577128: workers=9 procs=1 time_s=69.033922 tasks=513 verify=True
-LAN: jalankan 9 Worker di node menuju 0.0.0.0:63872
-E3-w9-p1-dynamic-r3-20261122T091745978623: workers=9 procs=1 time_s=59.369486 tasks=513 verify=True
+LAN: run E3 memakai 9 Worker ke port 53767
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: menunggu 9 Worker terdaftar (maks 600 detik)
+LAN: 9 Worker terdaftar, run dimulai
+E3-w9-p1-dynamic-r1-20261124T180920746514: workers=9 procs=1 time_s=33.033945 tasks=257 verify=True
+LAN: run E3 memakai 9 Worker ke port 53810
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: menunggu 9 Worker terdaftar (maks 600 detik)
+LAN: 9 Worker terdaftar, run dimulai
+E3-w9-p1-dynamic-r2-20261124T181008255152: workers=9 procs=1 time_s=33.222339 tasks=257 verify=True
+LAN: run E3 memakai 9 Worker ke port 53835
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: menunggu 9 Worker terdaftar (maks 600 detik)
+LAN: 9 Worker terdaftar, run dimulai
+E3-w9-p1-dynamic-r3-20261124T181055652070: workers=9 procs=1 time_s=33.00203 tasks=257 verify=True
 exp          : E3
 mode         : lan
 runs         : 3
-baseline_s   : 142.598698
+baseline_s   : 85.771696
 summary      : results/summary.csv
 figures      : 6 berkas di results/figures
 BENCH OK

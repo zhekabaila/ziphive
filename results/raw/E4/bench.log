@@ -3,28 +3,52 @@
  Komputasi Paralel dan Sistem Terdistribusi
  Informatika, Universitas Siliwangi
  Tema: 16 - Distributed Data Compression
- Kelompok: Kelompok 3
+ Kelompok: Kelompok 12
  Anggota:
-   - Raden Anissa (247006111010)
+   - Raden Annisa Dwi Mulyana (247006111010)
    - Shafa Rabbani Fityatul Mukarramah (247006111020)
    - Zheka Baila Arkan (247006111152)
 ============================================================
-LAN: jalankan 9 Worker di node menuju 0.0.0.0:64006
-E4-w9-p1-static-r1-20261122T092213166458: workers=9 procs=1 time_s=67.732876 tasks=513 verify=True
-LAN: jalankan 9 Worker di node menuju 0.0.0.0:64074
-E4-w9-p1-dynamic-r1-20261122T092357261708: workers=9 procs=1 time_s=56.26806 tasks=513 verify=True
-LAN: jalankan 9 Worker di node menuju 0.0.0.0:64138
-E4-w9-p1-static-r2-20261122T092529691309: workers=9 procs=1 time_s=65.297691 tasks=513 verify=True
-LAN: jalankan 9 Worker di node menuju 0.0.0.0:64187
-E4-w9-p1-dynamic-r2-20261122T092711081389: workers=9 procs=1 time_s=57.197509 tasks=513 verify=True
-LAN: jalankan 9 Worker di node menuju 0.0.0.0:64246
-E4-w9-p1-static-r3-20261122T092844357292: workers=9 procs=1 time_s=67.318364 tasks=513 verify=True
-LAN: jalankan 9 Worker di node menuju 0.0.0.0:64313
-E4-w9-p1-dynamic-r3-20261122T093027808515: workers=9 procs=1 time_s=58.025102 tasks=513 verify=True
+LAN: run E4 memakai 9 Worker ke port 54770
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: Worker lambat = w9 dengan --throttle 0.25 (E4)
+LAN: menunggu 9 Worker terdaftar (maks 600 detik)
+LAN: 9 Worker terdaftar, run dimulai
+E4-w9-p1-static-r1-20261124T183418795643: workers=9 procs=1 time_s=40.657335 tasks=257 verify=True
+LAN: run E4 memakai 9 Worker ke port 54815
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: Worker lambat = w9 dengan --throttle 0.25 (E4)
+LAN: menunggu 9 Worker terdaftar (maks 600 detik)
+LAN: 9 Worker terdaftar, run dimulai
+E4-w9-p1-dynamic-r1-20261124T183513861058: workers=9 procs=1 time_s=33.392779 tasks=257 verify=True
+LAN: run E4 memakai 9 Worker ke port 54861
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: Worker lambat = w9 dengan --throttle 0.25 (E4)
+LAN: menunggu 9 Worker terdaftar (maks 600 detik)
+LAN: 9 Worker terdaftar, run dimulai
+E4-w9-p1-static-r2-20261124T183601597931: workers=9 procs=1 time_s=39.491504 tasks=257 verify=True
+LAN: run E4 memakai 9 Worker ke port 54903
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: Worker lambat = w9 dengan --throttle 0.25 (E4)
+LAN: menunggu 9 Worker terdaftar (maks 600 detik)
+LAN: 9 Worker terdaftar, run dimulai
+E4-w9-p1-dynamic-r2-20261124T183655196702: workers=9 procs=1 time_s=33.643532 tasks=257 verify=True
+LAN: run E4 memakai 9 Worker ke port 54927
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: Worker lambat = w9 dengan --throttle 0.25 (E4)
+LAN: menunggu 9 Worker terdaftar (maks 600 detik)
+LAN: 9 Worker terdaftar, run dimulai
+E4-w9-p1-static-r3-20261124T183742879938: workers=9 procs=1 time_s=40.680867 tasks=257 verify=True
+LAN: run E4 memakai 9 Worker ke port 54976
+LAN: setiap laptop menjalankan start-worker dengan procs=1
+LAN: Worker lambat = w9 dengan --throttle 0.25 (E4)
+LAN: menunggu 9 Worker terdaftar (maks 600 detik)
+LAN: 9 Worker terdaftar, run dimulai
+E4-w9-p1-dynamic-r3-20261124T183837539732: workers=9 procs=1 time_s=33.253858 tasks=257 verify=True
 exp          : E4
 mode         : lan
 runs         : 6
-baseline_s   : 140.117152
+baseline_s   : 85.612674
 summary      : results/summary.csv
 figures      : 6 berkas di results/figures
 BENCH OK

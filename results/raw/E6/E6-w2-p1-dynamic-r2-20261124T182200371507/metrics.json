@@ -1,0 +1,41 @@
+{
+  "mode": "distributed",
+  "algo": "lzma",
+  "level": 6,
+  "chunk_mb": 4,
+  "repeat": 1,
+  "scheduler": "dynamic",
+  "workers": 2,
+  "worker_stats": [
+    {
+      "worker_id": "shafa",
+      "hostname": "shafa",
+      "procs": 1,
+      "tasks_done": 144,
+      "tasks_failed": 0,
+      "busy_sec": 71.449032
+    },
+    {
+      "worker_id": "raden",
+      "hostname": "raden",
+      "procs": 1,
+      "tasks_done": 113,
+      "tasks_failed": 0,
+      "busy_sec": 72.067721
+    }
+  ],
+  "tasks": 257,
+  "tasks_ok": 257,
+  "tasks_failed": 0,
+  "tasks_retried": 0,
+  "failed_tasks": [],
+  "total_orig_bytes": 1073743324,
+  "total_comp_bytes": 408009288,
+  "total_mb": 1024.001431,
+  "ratio": 2.631664,
+  "imbalance": 1.004311,
+  "time_s": 76.620471,
+  "throughput_mbs": 13.364593,
+  "simulated": false,
+  "started_at": "2026-11-24T18:22:00+00:00"
+}

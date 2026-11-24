@@ -1,0 +1,528 @@
+{"ts": 1795545064.576427, "event": "worker_registered", "worker_id": "shafa", "hostname": "shafa", "procs": 1}
+{"ts": 1795545064.715303, "event": "worker_registered", "worker_id": "raden", "hostname": "raden", "procs": 1}
+{"ts": 1795545064.858179, "event": "worker_registered", "worker_id": "alif", "hostname": "alif", "procs": 1}
+{"ts": 1795545064.944087, "event": "worker_registered", "worker_id": "rama", "hostname": "rama", "procs": 1}
+{"ts": 1795545065.07217, "event": "worker_registered", "worker_id": "ristin", "hostname": "ristin", "procs": 1}
+{"ts": 1795545065.193704, "event": "worker_registered", "worker_id": "ghea", "hostname": "ghea", "procs": 1}
+{"ts": 1795545065.1937878, "event": "run_started", "tasks": 257, "expect_workers": 6, "workers": 6}
+{"ts": 1795545065.199693, "event": "task_assigned", "task_id": 1, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545065.216646, "event": "task_assigned", "task_id": 2, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545065.230256, "event": "task_assigned", "task_id": 3, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545065.244821, "event": "task_assigned", "task_id": 4, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545065.254426, "event": "task_assigned", "task_id": 5, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545065.274365, "event": "task_assigned", "task_id": 6, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545065.537982, "event": "task_done", "task_id": 1, "worker_id": "shafa", "comp_size": 54292, "compute_sec": 0.203755}
+{"ts": 1795545065.5428421, "event": "task_assigned", "task_id": 7, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545065.58386, "event": "task_done", "task_id": 5, "worker_id": "ristin", "comp_size": 54400, "compute_sec": 0.193542}
+{"ts": 1795545065.589236, "event": "task_assigned", "task_id": 8, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545065.612483, "event": "task_done", "task_id": 2, "worker_id": "raden", "comp_size": 54240, "compute_sec": 0.267232}
+{"ts": 1795545065.616456, "event": "task_done", "task_id": 4, "worker_id": "rama", "comp_size": 54408, "compute_sec": 0.284715}
+{"ts": 1795545065.617381, "event": "task_assigned", "task_id": 9, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545065.6251001, "event": "task_assigned", "task_id": 10, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545065.761827, "event": "task_done", "task_id": 3, "worker_id": "alif", "comp_size": 54352, "compute_sec": 0.39023}
+{"ts": 1795545065.768592, "event": "task_assigned", "task_id": 11, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545065.800464, "event": "task_done", "task_id": 7, "worker_id": "shafa", "comp_size": 54368, "compute_sec": 0.196314}
+{"ts": 1795545065.8051898, "event": "task_assigned", "task_id": 12, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545065.825699, "event": "task_done", "task_id": 8, "worker_id": "ristin", "comp_size": 54140, "compute_sec": 0.202131}
+{"ts": 1795545065.83044, "event": "task_assigned", "task_id": 13, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545065.8946402, "event": "task_done", "task_id": 6, "worker_id": "ghea", "comp_size": 54404, "compute_sec": 0.395557}
+{"ts": 1795545065.899725, "event": "task_assigned", "task_id": 14, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545065.9426932, "event": "task_done", "task_id": 10, "worker_id": "rama", "comp_size": 54196, "compute_sec": 0.254894}
+{"ts": 1795545065.969779, "event": "task_assigned", "task_id": 15, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545066.008482, "event": "task_done", "task_id": 9, "worker_id": "raden", "comp_size": 54352, "compute_sec": 0.348454}
+{"ts": 1795545066.0130439, "event": "task_assigned", "task_id": 16, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545066.048126, "event": "task_done", "task_id": 12, "worker_id": "shafa", "comp_size": 54384, "compute_sec": 0.195432}
+{"ts": 1795545066.04888, "event": "task_done", "task_id": 13, "worker_id": "ristin", "comp_size": 54388, "compute_sec": 0.178256}
+{"ts": 1795545066.054894, "event": "task_assigned", "task_id": 17, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545066.056042, "event": "task_assigned", "task_id": 18, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545066.160365, "event": "task_done", "task_id": 11, "worker_id": "alif", "comp_size": 54332, "compute_sec": 0.33512}
+{"ts": 1795545066.1669068, "event": "task_assigned", "task_id": 19, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545066.31249, "event": "task_done", "task_id": 15, "worker_id": "rama", "comp_size": 54312, "compute_sec": 0.306287}
+{"ts": 1795545066.31838, "event": "task_assigned", "task_id": 20, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545066.3419368, "event": "task_done", "task_id": 16, "worker_id": "raden", "comp_size": 54352, "compute_sec": 0.279743}
+{"ts": 1795545066.350515, "event": "task_assigned", "task_id": 21, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545066.387423, "event": "task_done", "task_id": 14, "worker_id": "ghea", "comp_size": 54384, "compute_sec": 0.406025}
+{"ts": 1795545066.397695, "event": "task_assigned", "task_id": 22, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545067.522464, "event": "task_done", "task_id": 17, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.399007}
+{"ts": 1795545067.5274382, "event": "task_assigned", "task_id": 23, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545067.578609, "event": "task_done", "task_id": 18, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.442397}
+{"ts": 1795545067.582761, "event": "task_assigned", "task_id": 24, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545068.119702, "event": "task_done", "task_id": 20, "worker_id": "rama", "comp_size": 4194576, "compute_sec": 1.724369}
+{"ts": 1795545068.127103, "event": "task_assigned", "task_id": 25, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545068.223663, "event": "task_done", "task_id": 21, "worker_id": "raden", "comp_size": 4194576, "compute_sec": 1.720534}
+{"ts": 1795545068.228121, "event": "task_assigned", "task_id": 26, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545068.8477912, "event": "task_done", "task_id": 19, "worker_id": "alif", "comp_size": 4194576, "compute_sec": 2.528062}
+{"ts": 1795545068.856318, "event": "task_assigned", "task_id": 27, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545068.858582, "event": "task_done", "task_id": 23, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.267561}
+{"ts": 1795545068.865736, "event": "task_assigned", "task_id": 28, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545068.9222279, "event": "task_done", "task_id": 24, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.28285}
+{"ts": 1795545068.92783, "event": "task_assigned", "task_id": 29, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545069.074753, "event": "task_done", "task_id": 22, "worker_id": "ghea", "comp_size": 4194576, "compute_sec": 2.57167}
+{"ts": 1795545069.080141, "event": "task_assigned", "task_id": 30, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545069.9541178, "event": "task_done", "task_id": 25, "worker_id": "rama", "comp_size": 4194576, "compute_sec": 1.717745}
+{"ts": 1795545069.9587252, "event": "task_assigned", "task_id": 31, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545070.0652149, "event": "task_done", "task_id": 26, "worker_id": "raden", "comp_size": 4194576, "compute_sec": 1.727376}
+{"ts": 1795545070.069682, "event": "task_assigned", "task_id": 32, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545070.222348, "event": "task_done", "task_id": 28, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.264607}
+{"ts": 1795545070.229148, "event": "task_assigned", "task_id": 33, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545070.2653399, "event": "task_done", "task_id": 29, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.267637}
+{"ts": 1795545070.271924, "event": "task_assigned", "task_id": 34, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545070.477128, "event": "task_done", "task_id": 34, "worker_id": "ristin", "comp_size": 54400, "compute_sec": 0.174226}
+{"ts": 1795545070.484267, "event": "task_assigned", "task_id": 35, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545070.50494, "event": "task_done", "task_id": 33, "worker_id": "shafa", "comp_size": 54336, "compute_sec": 0.206742}
+{"ts": 1795545070.512189, "event": "task_assigned", "task_id": 36, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545070.7284899, "event": "task_done", "task_id": 35, "worker_id": "ristin", "comp_size": 54232, "compute_sec": 0.20582}
+{"ts": 1795545070.7356958, "event": "task_assigned", "task_id": 37, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545070.791174, "event": "task_done", "task_id": 36, "worker_id": "shafa", "comp_size": 54264, "compute_sec": 0.175497}
+{"ts": 1795545070.796683, "event": "task_assigned", "task_id": 38, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545070.986528, "event": "task_done", "task_id": 37, "worker_id": "ristin", "comp_size": 54200, "compute_sec": 0.224806}
+{"ts": 1795545070.992845, "event": "task_assigned", "task_id": 39, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545071.1506839, "event": "task_done", "task_id": 38, "worker_id": "shafa", "comp_size": 54228, "compute_sec": 0.203156}
+{"ts": 1795545071.155638, "event": "task_assigned", "task_id": 40, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545071.2903721, "event": "task_done", "task_id": 39, "worker_id": "ristin", "comp_size": 54308, "compute_sec": 0.250075}
+{"ts": 1795545071.2962701, "event": "task_assigned", "task_id": 41, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545071.423179, "event": "task_done", "task_id": 40, "worker_id": "shafa", "comp_size": 54340, "compute_sec": 0.180667}
+{"ts": 1795545071.428254, "event": "task_assigned", "task_id": 42, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545071.5619771, "event": "task_done", "task_id": 41, "worker_id": "ristin", "comp_size": 54264, "compute_sec": 0.196507}
+{"ts": 1795545071.570375, "event": "task_assigned", "task_id": 43, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545071.6315782, "event": "task_done", "task_id": 27, "worker_id": "alif", "comp_size": 4194576, "compute_sec": 2.622279}
+{"ts": 1795545071.6386611, "event": "task_assigned", "task_id": 44, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545071.685641, "event": "task_done", "task_id": 42, "worker_id": "shafa", "comp_size": 54428, "compute_sec": 0.202923}
+{"ts": 1795545071.690978, "event": "task_assigned", "task_id": 45, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545071.719605, "event": "task_done", "task_id": 31, "worker_id": "rama", "comp_size": 4194576, "compute_sec": 1.669093}
+{"ts": 1795545071.7244532, "event": "task_assigned", "task_id": 46, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545071.806412, "event": "task_done", "task_id": 43, "worker_id": "ristin", "comp_size": 54264, "compute_sec": 0.190246}
+{"ts": 1795545071.813597, "event": "task_assigned", "task_id": 47, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545071.818868, "event": "task_done", "task_id": 32, "worker_id": "raden", "comp_size": 4194576, "compute_sec": 1.665515}
+{"ts": 1795545071.8235369, "event": "task_assigned", "task_id": 48, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545071.974275, "event": "task_done", "task_id": 30, "worker_id": "ghea", "comp_size": 4194576, "compute_sec": 2.794894}
+{"ts": 1795545071.9788868, "event": "task_assigned", "task_id": 49, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545072.017003, "event": "task_done", "task_id": 46, "worker_id": "rama", "comp_size": 54496, "compute_sec": 0.255812}
+{"ts": 1795545072.021642, "event": "task_assigned", "task_id": 50, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545072.023711, "event": "task_done", "task_id": 45, "worker_id": "shafa", "comp_size": 54340, "compute_sec": 0.183223}
+{"ts": 1795545072.02879, "event": "task_assigned", "task_id": 51, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545072.045154, "event": "task_done", "task_id": 47, "worker_id": "ristin", "comp_size": 54448, "compute_sec": 0.180103}
+{"ts": 1795545072.052064, "event": "task_assigned", "task_id": 52, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545072.070087, "event": "task_done", "task_id": 44, "worker_id": "alif", "comp_size": 54476, "compute_sec": 0.400627}
+{"ts": 1795545072.0753112, "event": "task_assigned", "task_id": 53, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545072.1013482, "event": "task_done", "task_id": 48, "worker_id": "raden", "comp_size": 54388, "compute_sec": 0.21413}
+{"ts": 1795545072.110464, "event": "task_assigned", "task_id": 54, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545073.515234, "event": "task_done", "task_id": 52, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.395433}
+{"ts": 1795545073.5199978, "event": "task_assigned", "task_id": 55, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545073.565918, "event": "task_done", "task_id": 51, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.393852}
+{"ts": 1795545073.571156, "event": "task_assigned", "task_id": 56, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545073.889327, "event": "task_done", "task_id": 50, "worker_id": "rama", "comp_size": 4194576, "compute_sec": 1.779665}
+{"ts": 1795545073.893698, "event": "task_assigned", "task_id": 57, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545073.963019, "event": "task_done", "task_id": 54, "worker_id": "raden", "comp_size": 4194576, "compute_sec": 1.727016}
+{"ts": 1795545073.9680939, "event": "task_assigned", "task_id": 58, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545074.81486, "event": "task_done", "task_id": 49, "worker_id": "ghea", "comp_size": 4194576, "compute_sec": 2.709586}
+{"ts": 1795545074.819519, "event": "task_assigned", "task_id": 59, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545074.826486, "event": "task_done", "task_id": 55, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.253818}
+{"ts": 1795545074.832313, "event": "task_assigned", "task_id": 60, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545074.920546, "event": "task_done", "task_id": 56, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.239308}
+{"ts": 1795545074.925032, "event": "task_assigned", "task_id": 61, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545074.935176, "event": "task_done", "task_id": 53, "worker_id": "alif", "comp_size": 4194576, "compute_sec": 2.785402}
+{"ts": 1795545074.939442, "event": "task_assigned", "task_id": 62, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545075.6908941, "event": "task_done", "task_id": 58, "worker_id": "raden", "comp_size": 4194576, "compute_sec": 1.605786}
+{"ts": 1795545075.695186, "event": "task_assigned", "task_id": 63, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545075.712395, "event": "task_done", "task_id": 57, "worker_id": "rama", "comp_size": 4194576, "compute_sec": 1.708821}
+{"ts": 1795545075.7174568, "event": "task_assigned", "task_id": 64, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545076.195374, "event": "task_done", "task_id": 60, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.266924}
+{"ts": 1795545076.2009542, "event": "task_assigned", "task_id": 65, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545076.310418, "event": "task_done", "task_id": 61, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.253527}
+{"ts": 1795545076.3156638, "event": "task_assigned", "task_id": 66, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545077.4162052, "event": "task_done", "task_id": 63, "worker_id": "raden", "comp_size": 4194576, "compute_sec": 1.593074}
+{"ts": 1795545077.422088, "event": "task_assigned", "task_id": 67, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545077.4449658, "event": "task_done", "task_id": 64, "worker_id": "rama", "comp_size": 4194576, "compute_sec": 1.647307}
+{"ts": 1795545077.45293, "event": "task_assigned", "task_id": 68, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545077.512602, "event": "task_done", "task_id": 65, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.253305}
+{"ts": 1795545077.518359, "event": "task_assigned", "task_id": 69, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545077.524351, "event": "task_done", "task_id": 59, "worker_id": "ghea", "comp_size": 4194576, "compute_sec": 2.632309}
+{"ts": 1795545077.5290592, "event": "task_assigned", "task_id": 70, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545077.6768188, "event": "task_done", "task_id": 66, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.274093}
+{"ts": 1795545077.682009, "event": "task_assigned", "task_id": 71, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545077.693855, "event": "task_done", "task_id": 62, "worker_id": "alif", "comp_size": 4194576, "compute_sec": 2.686463}
+{"ts": 1795545077.698945, "event": "task_assigned", "task_id": 72, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545078.8028648, "event": "task_done", "task_id": 69, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.216959}
+{"ts": 1795545078.8073852, "event": "task_assigned", "task_id": 73, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545079.00432, "event": "task_done", "task_id": 71, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.194787}
+{"ts": 1795545079.009395, "event": "task_assigned", "task_id": 74, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545079.178515, "event": "task_done", "task_id": 67, "worker_id": "raden", "comp_size": 4194576, "compute_sec": 1.584639}
+{"ts": 1795545079.1847382, "event": "task_assigned", "task_id": 75, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545079.198296, "event": "task_done", "task_id": 68, "worker_id": "rama", "comp_size": 4194576, "compute_sec": 1.637737}
+{"ts": 1795545079.2028842, "event": "task_assigned", "task_id": 76, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545080.076156, "event": "task_done", "task_id": 73, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.176182}
+{"ts": 1795545080.081043, "event": "task_assigned", "task_id": 77, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545080.2738078, "event": "task_done", "task_id": 70, "worker_id": "ghea", "comp_size": 4194576, "compute_sec": 2.604146}
+{"ts": 1795545080.280606, "event": "task_assigned", "task_id": 78, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545080.347007, "event": "task_done", "task_id": 74, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.208564}
+{"ts": 1795545080.351548, "event": "task_assigned", "task_id": 79, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545080.380707, "event": "task_done", "task_id": 72, "worker_id": "alif", "comp_size": 4194576, "compute_sec": 2.620647}
+{"ts": 1795545080.384901, "event": "task_assigned", "task_id": 80, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545080.923368, "event": "task_done", "task_id": 75, "worker_id": "raden", "comp_size": 4194576, "compute_sec": 1.595798}
+{"ts": 1795545080.929194, "event": "task_assigned", "task_id": 81, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545081.0588999, "event": "task_done", "task_id": 76, "worker_id": "rama", "comp_size": 4194576, "compute_sec": 1.751211}
+{"ts": 1795545081.064964, "event": "task_assigned", "task_id": 82, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545081.4317172, "event": "task_done", "task_id": 77, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.281102}
+{"ts": 1795545081.437231, "event": "task_assigned", "task_id": 83, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545081.688722, "event": "task_done", "task_id": 79, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.217203}
+{"ts": 1795545081.6932921, "event": "task_assigned", "task_id": 84, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545082.620954, "event": "task_done", "task_id": 81, "worker_id": "raden", "comp_size": 4194576, "compute_sec": 1.573666}
+{"ts": 1795545082.6253262, "event": "task_assigned", "task_id": 85, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545082.670122, "event": "task_done", "task_id": 83, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.148586}
+{"ts": 1795545082.680796, "event": "task_assigned", "task_id": 86, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545082.7647092, "event": "task_done", "task_id": 82, "worker_id": "rama", "comp_size": 4194576, "compute_sec": 1.611197}
+{"ts": 1795545082.768918, "event": "task_assigned", "task_id": 87, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545082.883907, "event": "task_done", "task_id": 78, "worker_id": "ghea", "comp_size": 4194576, "compute_sec": 2.553151}
+{"ts": 1795545082.889531, "event": "task_assigned", "task_id": 88, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545082.938549, "event": "task_done", "task_id": 84, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.150274}
+{"ts": 1795545082.944222, "event": "task_assigned", "task_id": 89, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545083.177268, "event": "task_done", "task_id": 80, "worker_id": "alif", "comp_size": 4194576, "compute_sec": 2.613473}
+{"ts": 1795545083.181779, "event": "task_assigned", "task_id": 90, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545083.904289, "event": "task_done", "task_id": 86, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.166852}
+{"ts": 1795545083.908639, "event": "task_assigned", "task_id": 91, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545084.227756, "event": "task_done", "task_id": 89, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.195953}
+{"ts": 1795545084.232333, "event": "task_assigned", "task_id": 92, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545084.239779, "event": "task_done", "task_id": 85, "worker_id": "raden", "comp_size": 4194576, "compute_sec": 1.531277}
+{"ts": 1795545084.244215, "event": "task_assigned", "task_id": 93, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545084.409773, "event": "task_done", "task_id": 87, "worker_id": "rama", "comp_size": 4194576, "compute_sec": 1.580941}
+{"ts": 1795545084.414676, "event": "task_assigned", "task_id": 94, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545085.16758, "event": "task_done", "task_id": 91, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.165164}
+{"ts": 1795545085.174848, "event": "task_assigned", "task_id": 95, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545085.4847739, "event": "task_done", "task_id": 88, "worker_id": "ghea", "comp_size": 4194576, "compute_sec": 2.506186}
+{"ts": 1795545085.4897869, "event": "task_assigned", "task_id": 96, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545085.530869, "event": "task_done", "task_id": 92, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.168427}
+{"ts": 1795545085.5375948, "event": "task_assigned", "task_id": 97, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545085.79324, "event": "task_done", "task_id": 90, "worker_id": "alif", "comp_size": 4194576, "compute_sec": 2.512605}
+{"ts": 1795545085.816375, "event": "task_assigned", "task_id": 98, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545086.023093, "event": "task_done", "task_id": 93, "worker_id": "raden", "comp_size": 4194576, "compute_sec": 1.685104}
+{"ts": 1795545086.0275478, "event": "task_assigned", "task_id": 99, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545086.176695, "event": "task_done", "task_id": 94, "worker_id": "rama", "comp_size": 4194576, "compute_sec": 1.630834}
+{"ts": 1795545086.180973, "event": "task_assigned", "task_id": 100, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545086.420025, "event": "task_done", "task_id": 95, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.185005}
+{"ts": 1795545086.4247591, "event": "task_assigned", "task_id": 101, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545086.8159301, "event": "task_done", "task_id": 97, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.183665}
+{"ts": 1795545086.820565, "event": "task_assigned", "task_id": 102, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545087.651582, "event": "task_done", "task_id": 101, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.161584}
+{"ts": 1795545087.6562681, "event": "task_assigned", "task_id": 103, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545087.7326562, "event": "task_done", "task_id": 99, "worker_id": "raden", "comp_size": 4194576, "compute_sec": 1.601672}
+{"ts": 1795545087.736865, "event": "task_assigned", "task_id": 104, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545087.834543, "event": "task_done", "task_id": 100, "worker_id": "rama", "comp_size": 4194576, "compute_sec": 1.587222}
+{"ts": 1795545087.8386052, "event": "task_assigned", "task_id": 105, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545088.079626, "event": "task_done", "task_id": 96, "worker_id": "ghea", "comp_size": 4194576, "compute_sec": 2.51562}
+{"ts": 1795545088.0842319, "event": "task_assigned", "task_id": 106, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545088.087591, "event": "task_done", "task_id": 102, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.185182}
+{"ts": 1795545088.100555, "event": "task_assigned", "task_id": 107, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545088.4253771, "event": "task_done", "task_id": 98, "worker_id": "alif", "comp_size": 4194576, "compute_sec": 2.491219}
+{"ts": 1795545088.4305239, "event": "task_assigned", "task_id": 108, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545088.8748522, "event": "task_done", "task_id": 103, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.171135}
+{"ts": 1795545088.879528, "event": "task_assigned", "task_id": 109, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545089.389048, "event": "task_done", "task_id": 107, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.202242}
+{"ts": 1795545089.393924, "event": "task_assigned", "task_id": 110, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545089.434577, "event": "task_done", "task_id": 104, "worker_id": "raden", "comp_size": 4194576, "compute_sec": 1.602358}
+{"ts": 1795545089.440278, "event": "task_assigned", "task_id": 111, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545089.563036, "event": "task_done", "task_id": 105, "worker_id": "rama", "comp_size": 4194576, "compute_sec": 1.631854}
+{"ts": 1795545089.567262, "event": "task_assigned", "task_id": 112, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545090.151679, "event": "task_done", "task_id": 109, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.199947}
+{"ts": 1795545090.1562428, "event": "task_assigned", "task_id": 113, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545090.6814358, "event": "task_done", "task_id": 110, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.161779}
+{"ts": 1795545090.686684, "event": "task_assigned", "task_id": 114, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545090.7536168, "event": "task_done", "task_id": 106, "worker_id": "ghea", "comp_size": 4194576, "compute_sec": 2.616251}
+{"ts": 1795545090.7583628, "event": "task_assigned", "task_id": 115, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545091.027002, "event": "task_done", "task_id": 108, "worker_id": "alif", "comp_size": 4194576, "compute_sec": 2.525957}
+{"ts": 1795545091.034133, "event": "task_assigned", "task_id": 116, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545091.084625, "event": "task_done", "task_id": 111, "worker_id": "raden", "comp_size": 4194576, "compute_sec": 1.543586}
+{"ts": 1795545091.089047, "event": "task_assigned", "task_id": 117, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545091.326402, "event": "task_done", "task_id": 112, "worker_id": "rama", "comp_size": 4194576, "compute_sec": 1.656287}
+{"ts": 1795545091.3306072, "event": "task_assigned", "task_id": 118, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545091.3966012, "event": "task_done", "task_id": 113, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.173327}
+{"ts": 1795545091.403421, "event": "task_assigned", "task_id": 119, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545091.972607, "event": "task_done", "task_id": 114, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.164611}
+{"ts": 1795545091.977375, "event": "task_assigned", "task_id": 120, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545092.651157, "event": "task_done", "task_id": 119, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.17752}
+{"ts": 1795545092.656117, "event": "task_assigned", "task_id": 121, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545092.7893848, "event": "task_done", "task_id": 117, "worker_id": "raden", "comp_size": 4194576, "compute_sec": 1.602727}
+{"ts": 1795545092.794303, "event": "task_assigned", "task_id": 122, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545093.039469, "event": "task_done", "task_id": 118, "worker_id": "rama", "comp_size": 4194576, "compute_sec": 1.65238}
+{"ts": 1795545093.0437849, "event": "task_assigned", "task_id": 123, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545093.24581, "event": "task_done", "task_id": 120, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.171917}
+{"ts": 1795545093.251307, "event": "task_assigned", "task_id": 124, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545093.411241, "event": "task_done", "task_id": 115, "worker_id": "ghea", "comp_size": 4194576, "compute_sec": 2.58389}
+{"ts": 1795545093.4163399, "event": "task_assigned", "task_id": 125, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545093.694963, "event": "task_done", "task_id": 116, "worker_id": "alif", "comp_size": 4194576, "compute_sec": 2.531284}
+{"ts": 1795545093.699269, "event": "task_assigned", "task_id": 126, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545093.939185, "event": "task_done", "task_id": 121, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.224072}
+{"ts": 1795545093.9441438, "event": "task_assigned", "task_id": 127, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545094.6150348, "event": "task_done", "task_id": 124, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.285856}
+{"ts": 1795545094.619762, "event": "task_assigned", "task_id": 128, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545094.627487, "event": "task_done", "task_id": 122, "worker_id": "raden", "comp_size": 4194576, "compute_sec": 1.719245}
+{"ts": 1795545094.632737, "event": "task_assigned", "task_id": 129, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545094.8778439, "event": "task_done", "task_id": 129, "worker_id": "raden", "comp_size": 1792, "compute_sec": 0.165664}
+{"ts": 1795545094.884361, "event": "task_assigned", "task_id": 130, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545094.8996851, "event": "task_done", "task_id": 123, "worker_id": "rama", "comp_size": 4194576, "compute_sec": 1.751469}
+{"ts": 1795545094.904469, "event": "task_assigned", "task_id": 131, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545095.103453, "event": "task_done", "task_id": 131, "worker_id": "rama", "comp_size": 1792, "compute_sec": 0.163512}
+{"ts": 1795545095.109271, "event": "task_assigned", "task_id": 132, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545095.1395042, "event": "task_done", "task_id": 130, "worker_id": "raden", "comp_size": 1792, "compute_sec": 0.158534}
+{"ts": 1795545095.145128, "event": "task_assigned", "task_id": 133, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545095.296041, "event": "task_done", "task_id": 127, "worker_id": "ristin", "comp_size": 4194576, "compute_sec": 1.284397}
+{"ts": 1795545095.300863, "event": "task_assigned", "task_id": 134, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545095.32023, "event": "task_done", "task_id": 132, "worker_id": "rama", "comp_size": 1792, "compute_sec": 0.186801}
+{"ts": 1795545095.326984, "event": "task_assigned", "task_id": 135, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545095.363789, "event": "task_done", "task_id": 133, "worker_id": "raden", "comp_size": 1792, "compute_sec": 0.152987}
+{"ts": 1795545095.3697112, "event": "task_assigned", "task_id": 136, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545095.465203, "event": "task_done", "task_id": 134, "worker_id": "ristin", "comp_size": 1792, "compute_sec": 0.131945}
+{"ts": 1795545095.4739058, "event": "task_assigned", "task_id": 137, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545095.536316, "event": "task_done", "task_id": 135, "worker_id": "rama", "comp_size": 1792, "compute_sec": 0.162713}
+{"ts": 1795545095.5423338, "event": "task_assigned", "task_id": 138, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545095.574659, "event": "task_done", "task_id": 136, "worker_id": "raden", "comp_size": 1792, "compute_sec": 0.160551}
+{"ts": 1795545095.581098, "event": "task_assigned", "task_id": 139, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545095.655089, "event": "task_done", "task_id": 137, "worker_id": "ristin", "comp_size": 1792, "compute_sec": 0.143749}
+{"ts": 1795545095.661791, "event": "task_assigned", "task_id": 140, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545095.7750049, "event": "task_done", "task_id": 138, "worker_id": "rama", "comp_size": 1792, "compute_sec": 0.177042}
+{"ts": 1795545095.781379, "event": "task_assigned", "task_id": 141, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545095.810175, "event": "task_done", "task_id": 139, "worker_id": "raden", "comp_size": 1792, "compute_sec": 0.179724}
+{"ts": 1795545095.8162298, "event": "task_assigned", "task_id": 142, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545095.839253, "event": "task_done", "task_id": 140, "worker_id": "ristin", "comp_size": 1792, "compute_sec": 0.143905}
+{"ts": 1795545095.845811, "event": "task_assigned", "task_id": 143, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545095.944492, "event": "task_done", "task_id": 128, "worker_id": "shafa", "comp_size": 4194576, "compute_sec": 1.239896}
+{"ts": 1795545095.950316, "event": "task_assigned", "task_id": 144, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545095.995774, "event": "task_done", "task_id": 141, "worker_id": "rama", "comp_size": 1792, "compute_sec": 0.185455}
+{"ts": 1795545096.0008042, "event": "task_assigned", "task_id": 145, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545096.024936, "event": "task_done", "task_id": 142, "worker_id": "raden", "comp_size": 1792, "compute_sec": 0.156508}
+{"ts": 1795545096.0291572, "event": "task_done", "task_id": 143, "worker_id": "ristin", "comp_size": 1792, "compute_sec": 0.142388}
+{"ts": 1795545096.029662, "event": "task_assigned", "task_id": 146, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545096.0351, "event": "task_assigned", "task_id": 147, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545096.137811, "event": "task_done", "task_id": 144, "worker_id": "shafa", "comp_size": 1792, "compute_sec": 0.136329}
+{"ts": 1795545096.143258, "event": "task_assigned", "task_id": 148, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545096.204417, "event": "task_done", "task_id": 145, "worker_id": "rama", "comp_size": 1792, "compute_sec": 0.168683}
+{"ts": 1795545096.209978, "event": "task_assigned", "task_id": 149, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545096.254666, "event": "task_done", "task_id": 147, "worker_id": "ristin", "comp_size": 1792, "compute_sec": 0.17145}
+{"ts": 1795545096.261611, "event": "task_assigned", "task_id": 150, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545096.2993128, "event": "task_done", "task_id": 146, "worker_id": "raden", "comp_size": 1792, "compute_sec": 0.189688}
+{"ts": 1795545096.30392, "event": "task_assigned", "task_id": 151, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545096.322878, "event": "task_done", "task_id": 148, "worker_id": "shafa", "comp_size": 1792, "compute_sec": 0.137959}
+{"ts": 1795545096.328139, "event": "task_assigned", "task_id": 152, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545096.391341, "event": "task_done", "task_id": 125, "worker_id": "ghea", "comp_size": 4194576, "compute_sec": 2.822583}
+{"ts": 1795545096.396688, "event": "task_assigned", "task_id": 153, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545096.433341, "event": "task_done", "task_id": 149, "worker_id": "rama", "comp_size": 1792, "compute_sec": 0.173834}
+{"ts": 1795545096.4428968, "event": "task_assigned", "task_id": 154, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545096.478901, "event": "task_done", "task_id": 150, "worker_id": "ristin", "comp_size": 1792, "compute_sec": 0.178099}
+{"ts": 1795545096.4872808, "event": "task_assigned", "task_id": 155, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545096.491861, "event": "task_done", "task_id": 126, "worker_id": "alif", "comp_size": 4194576, "compute_sec": 2.67087}
+{"ts": 1795545096.500104, "event": "task_assigned", "task_id": 156, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545096.52446, "event": "task_done", "task_id": 151, "worker_id": "raden", "comp_size": 1792, "compute_sec": 0.190533}
+{"ts": 1795545096.529817, "event": "task_assigned", "task_id": 157, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545096.53291, "event": "task_done", "task_id": 152, "worker_id": "shafa", "comp_size": 1792, "compute_sec": 0.154279}
+{"ts": 1795545096.537488, "event": "task_assigned", "task_id": 158, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545096.661855, "event": "task_done", "task_id": 154, "worker_id": "rama", "comp_size": 1792, "compute_sec": 0.188814}
+{"ts": 1795545096.6677408, "event": "task_assigned", "task_id": 159, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545096.698123, "event": "task_done", "task_id": 155, "worker_id": "ristin", "comp_size": 1792, "compute_sec": 0.170426}
+{"ts": 1795545096.703444, "event": "task_assigned", "task_id": 160, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545096.754967, "event": "task_done", "task_id": 158, "worker_id": "shafa", "comp_size": 1792, "compute_sec": 0.143792}
+{"ts": 1795545096.761485, "event": "task_assigned", "task_id": 161, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545096.786248, "event": "task_done", "task_id": 153, "worker_id": "ghea", "comp_size": 1792, "compute_sec": 0.325504}
+{"ts": 1795545096.791546, "event": "task_assigned", "task_id": 162, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545096.827243, "event": "task_done", "task_id": 157, "worker_id": "raden", "comp_size": 1792, "compute_sec": 0.201748}
+{"ts": 1795545096.832313, "event": "task_assigned", "task_id": 163, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545096.8819761, "event": "task_done", "task_id": 159, "worker_id": "rama", "comp_size": 1792, "compute_sec": 0.17804}
+{"ts": 1795545096.887378, "event": "task_assigned", "task_id": 164, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545096.913523, "event": "task_done", "task_id": 160, "worker_id": "ristin", "comp_size": 1792, "compute_sec": 0.163942}
+{"ts": 1795545096.919997, "event": "task_assigned", "task_id": 165, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545096.9342809, "event": "task_done", "task_id": 156, "worker_id": "alif", "comp_size": 1792, "compute_sec": 0.336756}
+{"ts": 1795545096.942761, "event": "task_assigned", "task_id": 166, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545096.9634812, "event": "task_done", "task_id": 161, "worker_id": "shafa", "comp_size": 1792, "compute_sec": 0.162922}
+{"ts": 1795545096.9703019, "event": "task_assigned", "task_id": 167, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545097.1004941, "event": "task_done", "task_id": 165, "worker_id": "ristin", "comp_size": 1792, "compute_sec": 0.150648}
+{"ts": 1795545097.10603, "event": "task_assigned", "task_id": 168, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545097.1076748, "event": "task_done", "task_id": 164, "worker_id": "rama", "comp_size": 1792, "compute_sec": 0.194847}
+{"ts": 1795545097.114205, "event": "task_assigned", "task_id": 169, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545097.148748, "event": "task_done", "task_id": 163, "worker_id": "raden", "comp_size": 1792, "compute_sec": 0.250276}
+{"ts": 1795545097.154269, "event": "task_assigned", "task_id": 170, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545097.1675048, "event": "task_done", "task_id": 167, "worker_id": "shafa", "comp_size": 1792, "compute_sec": 0.149838}
+{"ts": 1795545097.173857, "event": "task_assigned", "task_id": 171, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545097.17926, "event": "task_done", "task_id": 162, "worker_id": "ghea", "comp_size": 1792, "compute_sec": 0.324461}
+{"ts": 1795545097.1846159, "event": "task_assigned", "task_id": 172, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545097.318896, "event": "task_done", "task_id": 168, "worker_id": "ristin", "comp_size": 1792, "compute_sec": 0.179385}
+{"ts": 1795545097.326721, "event": "task_done", "task_id": 166, "worker_id": "alif", "comp_size": 1792, "compute_sec": 0.313168}
+{"ts": 1795545097.3268962, "event": "task_assigned", "task_id": 173, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545097.33406, "event": "task_assigned", "task_id": 174, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545097.374866, "event": "task_done", "task_id": 171, "worker_id": "shafa", "comp_size": 1792, "compute_sec": 0.152152}
+{"ts": 1795545097.380554, "event": "task_assigned", "task_id": 175, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545097.402549, "event": "task_done", "task_id": 169, "worker_id": "rama", "comp_size": 1792, "compute_sec": 0.234651}
+{"ts": 1795545097.408108, "event": "task_assigned", "task_id": 176, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545097.439212, "event": "task_done", "task_id": 170, "worker_id": "raden", "comp_size": 1792, "compute_sec": 0.188294}
+{"ts": 1795545097.450343, "event": "task_assigned", "task_id": 177, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545097.4922829, "event": "task_done", "task_id": 173, "worker_id": "ristin", "comp_size": 1792, "compute_sec": 0.143604}
+{"ts": 1795545097.497195, "event": "task_assigned", "task_id": 178, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545097.5631301, "event": "task_done", "task_id": 172, "worker_id": "ghea", "comp_size": 1792, "compute_sec": 0.310688}
+{"ts": 1795545097.57072, "event": "task_assigned", "task_id": 179, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545097.580019, "event": "task_done", "task_id": 175, "worker_id": "shafa", "comp_size": 1792, "compute_sec": 0.146803}
+{"ts": 1795545097.5869162, "event": "task_assigned", "task_id": 180, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545097.628866, "event": "task_done", "task_id": 176, "worker_id": "rama", "comp_size": 1792, "compute_sec": 0.182316}
+{"ts": 1795545097.636446, "event": "task_assigned", "task_id": 181, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545097.6661382, "event": "task_done", "task_id": 178, "worker_id": "ristin", "comp_size": 1792, "compute_sec": 0.142763}
+{"ts": 1795545097.6715431, "event": "task_assigned", "task_id": 182, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545097.728501, "event": "task_done", "task_id": 174, "worker_id": "alif", "comp_size": 1792, "compute_sec": 0.306562}
+{"ts": 1795545097.732765, "event": "task_assigned", "task_id": 183, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545097.7405372, "event": "task_done", "task_id": 177, "worker_id": "raden", "comp_size": 1792, "compute_sec": 0.214338}
+{"ts": 1795545097.7452512, "event": "task_assigned", "task_id": 184, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545097.7858691, "event": "task_done", "task_id": 180, "worker_id": "shafa", "comp_size": 1792, "compute_sec": 0.145047}
+{"ts": 1795545097.792918, "event": "task_assigned", "task_id": 185, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545097.887755, "event": "task_done", "task_id": 181, "worker_id": "rama", "comp_size": 1792, "compute_sec": 0.197086}
+{"ts": 1795545097.888275, "event": "task_done", "task_id": 182, "worker_id": "ristin", "comp_size": 1792, "compute_sec": 0.184271}
+{"ts": 1795545097.893055, "event": "task_assigned", "task_id": 186, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545097.894471, "event": "task_assigned", "task_id": 187, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545097.970885, "event": "task_done", "task_id": 179, "worker_id": "ghea", "comp_size": 1792, "compute_sec": 0.356758}
+{"ts": 1795545097.977269, "event": "task_assigned", "task_id": 188, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545098.001667, "event": "task_done", "task_id": 185, "worker_id": "shafa", "comp_size": 1792, "compute_sec": 0.150559}
+{"ts": 1795545098.003102, "event": "task_done", "task_id": 184, "worker_id": "raden", "comp_size": 1792, "compute_sec": 0.166888}
+{"ts": 1795545098.0097458, "event": "task_assigned", "task_id": 189, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545098.01041, "event": "task_assigned", "task_id": 190, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545098.11467, "event": "task_done", "task_id": 187, "worker_id": "ristin", "comp_size": 1792, "compute_sec": 0.15262}
+{"ts": 1795545098.121579, "event": "task_assigned", "task_id": 191, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545098.132576, "event": "task_done", "task_id": 183, "worker_id": "alif", "comp_size": 1792, "compute_sec": 0.300913}
+{"ts": 1795545098.141449, "event": "task_assigned", "task_id": 192, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545098.1574678, "event": "task_done", "task_id": 186, "worker_id": "rama", "comp_size": 1792, "compute_sec": 0.203464}
+{"ts": 1795545098.1667929, "event": "task_assigned", "task_id": 193, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545098.2227468, "event": "task_done", "task_id": 189, "worker_id": "shafa", "comp_size": 1792, "compute_sec": 0.153427}
+{"ts": 1795545098.230098, "event": "task_assigned", "task_id": 194, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545098.255033, "event": "task_done", "task_id": 190, "worker_id": "raden", "comp_size": 1792, "compute_sec": 0.173741}
+{"ts": 1795545098.261371, "event": "task_assigned", "task_id": 195, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545098.2923079, "event": "task_done", "task_id": 191, "worker_id": "ristin", "comp_size": 1792, "compute_sec": 0.14654}
+{"ts": 1795545098.29767, "event": "task_assigned", "task_id": 196, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545098.362675, "event": "task_done", "task_id": 188, "worker_id": "ghea", "comp_size": 1792, "compute_sec": 0.318352}
+{"ts": 1795545098.36693, "event": "task_assigned", "task_id": 197, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545098.4716082, "event": "task_done", "task_id": 194, "worker_id": "shafa", "comp_size": 54388, "compute_sec": 0.192467}
+{"ts": 1795545098.476477, "event": "task_assigned", "task_id": 198, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545098.476893, "event": "task_done", "task_id": 193, "worker_id": "rama", "comp_size": 54220, "compute_sec": 0.261139}
+{"ts": 1795545098.481127, "event": "task_assigned", "task_id": 199, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545098.519247, "event": "task_done", "task_id": 196, "worker_id": "ristin", "comp_size": 54264, "compute_sec": 0.189569}
+{"ts": 1795545098.520363, "event": "task_done", "task_id": 192, "worker_id": "alif", "comp_size": 1792, "compute_sec": 0.291661}
+{"ts": 1795545098.525573, "event": "task_assigned", "task_id": 200, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545098.527495, "event": "task_assigned", "task_id": 201, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545098.5979881, "event": "task_done", "task_id": 195, "worker_id": "raden", "comp_size": 54400, "compute_sec": 0.265745}
+{"ts": 1795545098.602942, "event": "task_assigned", "task_id": 202, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545098.711641, "event": "task_done", "task_id": 198, "worker_id": "shafa", "comp_size": 54368, "compute_sec": 0.191945}
+{"ts": 1795545098.718188, "event": "task_assigned", "task_id": 203, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545098.746349, "event": "task_done", "task_id": 200, "worker_id": "ristin", "comp_size": 54520, "compute_sec": 0.187587}
+{"ts": 1795545098.752828, "event": "task_assigned", "task_id": 204, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545098.770905, "event": "task_done", "task_id": 199, "worker_id": "rama", "comp_size": 54280, "compute_sec": 0.251417}
+{"ts": 1795545098.7756412, "event": "task_assigned", "task_id": 205, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545098.864087, "event": "task_done", "task_id": 197, "worker_id": "ghea", "comp_size": 54244, "compute_sec": 0.446303}
+{"ts": 1795545098.8693812, "event": "task_assigned", "task_id": 206, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545098.8949828, "event": "task_done", "task_id": 202, "worker_id": "raden", "comp_size": 54400, "compute_sec": 0.237761}
+{"ts": 1795545098.9009988, "event": "task_assigned", "task_id": 207, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545098.960765, "event": "task_done", "task_id": 203, "worker_id": "shafa", "comp_size": 54304, "compute_sec": 0.19107}
+{"ts": 1795545098.970619, "event": "task_done", "task_id": 204, "worker_id": "ristin", "comp_size": 54336, "compute_sec": 0.185033}
+{"ts": 1795545098.9717638, "event": "task_assigned", "task_id": 208, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545098.9766521, "event": "task_assigned", "task_id": 209, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545099.013589, "event": "task_done", "task_id": 201, "worker_id": "alif", "comp_size": 54280, "compute_sec": 0.396016}
+{"ts": 1795545099.019459, "event": "task_assigned", "task_id": 210, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545099.075083, "event": "task_done", "task_id": 205, "worker_id": "rama", "comp_size": 54324, "compute_sec": 0.272702}
+{"ts": 1795545099.080132, "event": "task_assigned", "task_id": 211, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545099.1907, "event": "task_done", "task_id": 207, "worker_id": "raden", "comp_size": 54280, "compute_sec": 0.248222}
+{"ts": 1795545099.1949692, "event": "task_assigned", "task_id": 212, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545099.210815, "event": "task_done", "task_id": 209, "worker_id": "ristin", "comp_size": 54312, "compute_sec": 0.200865}
+{"ts": 1795545099.215961, "event": "task_assigned", "task_id": 213, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545099.2317362, "event": "task_done", "task_id": 208, "worker_id": "shafa", "comp_size": 54316, "compute_sec": 0.20223}
+{"ts": 1795545099.2361422, "event": "task_assigned", "task_id": 214, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545099.36079, "event": "task_done", "task_id": 211, "worker_id": "rama", "comp_size": 54372, "compute_sec": 0.249249}
+{"ts": 1795545099.3663418, "event": "task_assigned", "task_id": 215, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545099.368156, "event": "task_done", "task_id": 206, "worker_id": "ghea", "comp_size": 54284, "compute_sec": 0.466816}
+{"ts": 1795545099.373696, "event": "task_assigned", "task_id": 216, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545099.45822, "event": "task_done", "task_id": 210, "worker_id": "alif", "comp_size": 54456, "compute_sec": 0.385733}
+{"ts": 1795545099.4586492, "event": "task_done", "task_id": 213, "worker_id": "ristin", "comp_size": 54272, "compute_sec": 0.1982}
+{"ts": 1795545099.4636748, "event": "task_assigned", "task_id": 217, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545099.4641159, "event": "task_assigned", "task_id": 218, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545099.498008, "event": "task_done", "task_id": 214, "worker_id": "shafa", "comp_size": 54348, "compute_sec": 0.208025}
+{"ts": 1795545099.502209, "event": "task_assigned", "task_id": 219, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545099.5099142, "event": "task_done", "task_id": 212, "worker_id": "raden", "comp_size": 54396, "compute_sec": 0.245961}
+{"ts": 1795545099.514803, "event": "task_assigned", "task_id": 220, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545099.669618, "event": "task_done", "task_id": 215, "worker_id": "rama", "comp_size": 54348, "compute_sec": 0.243064}
+{"ts": 1795545099.6740632, "event": "task_assigned", "task_id": 221, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545099.677121, "event": "task_done", "task_id": 218, "worker_id": "ristin", "comp_size": 54452, "compute_sec": 0.184046}
+{"ts": 1795545099.683202, "event": "task_assigned", "task_id": 222, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545099.7972732, "event": "task_done", "task_id": 219, "worker_id": "shafa", "comp_size": 54416, "compute_sec": 0.212076}
+{"ts": 1795545099.801445, "event": "task_assigned", "task_id": 223, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545099.8422358, "event": "task_done", "task_id": 220, "worker_id": "raden", "comp_size": 54276, "compute_sec": 0.250125}
+{"ts": 1795545099.846884, "event": "task_assigned", "task_id": 224, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545099.926494, "event": "task_done", "task_id": 217, "worker_id": "alif", "comp_size": 54296, "compute_sec": 0.369179}
+{"ts": 1795545099.9314618, "event": "task_assigned", "task_id": 225, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545099.932658, "event": "task_done", "task_id": 222, "worker_id": "ristin", "comp_size": 54272, "compute_sec": 0.204662}
+{"ts": 1795545099.9378319, "event": "task_assigned", "task_id": 226, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545099.958752, "event": "task_done", "task_id": 221, "worker_id": "rama", "comp_size": 54304, "compute_sec": 0.232978}
+{"ts": 1795545099.9652631, "event": "task_assigned", "task_id": 227, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545099.967065, "event": "task_done", "task_id": 216, "worker_id": "ghea", "comp_size": 54292, "compute_sec": 0.520194}
+{"ts": 1795545099.971641, "event": "task_assigned", "task_id": 228, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545100.04991, "event": "task_done", "task_id": 223, "worker_id": "shafa", "comp_size": 54176, "compute_sec": 0.19073}
+{"ts": 1795545100.0556412, "event": "task_assigned", "task_id": 229, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545100.186125, "event": "task_done", "task_id": 226, "worker_id": "ristin", "comp_size": 54336, "compute_sec": 0.195857}
+{"ts": 1795545100.1905642, "event": "task_assigned", "task_id": 230, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545100.205409, "event": "task_done", "task_id": 224, "worker_id": "raden", "comp_size": 54204, "compute_sec": 0.2832}
+{"ts": 1795545100.21078, "event": "task_assigned", "task_id": 231, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545100.2684958, "event": "task_done", "task_id": 227, "worker_id": "rama", "comp_size": 54360, "compute_sec": 0.246608}
+{"ts": 1795545100.2743738, "event": "task_assigned", "task_id": 232, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545100.3244212, "event": "task_done", "task_id": 229, "worker_id": "shafa", "comp_size": 54416, "compute_sec": 0.190056}
+{"ts": 1795545100.328825, "event": "task_assigned", "task_id": 233, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545100.4119701, "event": "task_done", "task_id": 230, "worker_id": "ristin", "comp_size": 54388, "compute_sec": 0.193788}
+{"ts": 1795545100.417782, "event": "task_assigned", "task_id": 234, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545100.428066, "event": "task_done", "task_id": 225, "worker_id": "alif", "comp_size": 54136, "compute_sec": 0.358738}
+{"ts": 1795545100.432705, "event": "task_assigned", "task_id": 235, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545100.43403, "event": "task_done", "task_id": 228, "worker_id": "ghea", "comp_size": 54432, "compute_sec": 0.336095}
+{"ts": 1795545100.439202, "event": "task_assigned", "task_id": 236, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545100.560571, "event": "task_done", "task_id": 232, "worker_id": "rama", "comp_size": 54352, "compute_sec": 0.257397}
+{"ts": 1795545100.5659661, "event": "task_assigned", "task_id": 237, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545100.605267, "event": "task_done", "task_id": 233, "worker_id": "shafa", "comp_size": 54196, "compute_sec": 0.214399}
+{"ts": 1795545100.60797, "event": "task_done", "task_id": 231, "worker_id": "raden", "comp_size": 54224, "compute_sec": 0.312782}
+{"ts": 1795545100.61277, "event": "task_assigned", "task_id": 238, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545100.613872, "event": "task_assigned", "task_id": 239, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545100.660019, "event": "task_done", "task_id": 234, "worker_id": "ristin", "comp_size": 54308, "compute_sec": 0.210806}
+{"ts": 1795545100.666686, "event": "task_assigned", "task_id": 240, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545100.8608818, "event": "task_done", "task_id": 236, "worker_id": "ghea", "comp_size": 54280, "compute_sec": 0.374018}
+{"ts": 1795545100.866118, "event": "task_assigned", "task_id": 241, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545100.868408, "event": "task_done", "task_id": 237, "worker_id": "rama", "comp_size": 54424, "compute_sec": 0.270119}
+{"ts": 1795545100.87342, "event": "task_assigned", "task_id": 242, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545100.893208, "event": "task_done", "task_id": 238, "worker_id": "shafa", "comp_size": 54352, "compute_sec": 0.197624}
+{"ts": 1795545100.8985128, "event": "task_assigned", "task_id": 243, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545100.89934, "event": "task_done", "task_id": 240, "worker_id": "ristin", "comp_size": 54356, "compute_sec": 0.195276}
+{"ts": 1795545100.9054332, "event": "task_assigned", "task_id": 244, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545100.9274318, "event": "task_done", "task_id": 239, "worker_id": "raden", "comp_size": 54328, "compute_sec": 0.234237}
+{"ts": 1795545100.928066, "event": "task_done", "task_id": 235, "worker_id": "alif", "comp_size": 54180, "compute_sec": 0.403535}
+{"ts": 1795545100.9327738, "event": "task_assigned", "task_id": 245, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545100.9333708, "event": "task_assigned", "task_id": 246, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545101.169131, "event": "task_done", "task_id": 244, "worker_id": "ristin", "comp_size": 54212, "compute_sec": 0.210238}
+{"ts": 1795545101.174579, "event": "task_assigned", "task_id": 247, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545101.1880808, "event": "task_done", "task_id": 243, "worker_id": "shafa", "comp_size": 54336, "compute_sec": 0.203386}
+{"ts": 1795545101.192939, "event": "task_assigned", "task_id": 248, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545101.1939662, "event": "task_done", "task_id": 242, "worker_id": "rama", "comp_size": 54140, "compute_sec": 0.264983}
+{"ts": 1795545101.19837, "event": "task_assigned", "task_id": 249, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545101.234804, "event": "task_done", "task_id": 245, "worker_id": "raden", "comp_size": 54164, "compute_sec": 0.228158}
+{"ts": 1795545101.240213, "event": "task_assigned", "task_id": 250, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545101.371031, "event": "task_done", "task_id": 241, "worker_id": "ghea", "comp_size": 54320, "compute_sec": 0.422808}
+{"ts": 1795545101.377704, "event": "task_assigned", "task_id": 251, "worker_id": "ghea", "size": 4194304}
+{"ts": 1795545101.407051, "event": "task_done", "task_id": 246, "worker_id": "alif", "comp_size": 54236, "compute_sec": 0.395577}
+{"ts": 1795545101.4131079, "event": "task_assigned", "task_id": 252, "worker_id": "alif", "size": 4194304}
+{"ts": 1795545101.426856, "event": "task_done", "task_id": 247, "worker_id": "ristin", "comp_size": 54296, "compute_sec": 0.209114}
+{"ts": 1795545101.431942, "event": "task_assigned", "task_id": 253, "worker_id": "ristin", "size": 4194304}
+{"ts": 1795545101.453672, "event": "task_done", "task_id": 248, "worker_id": "shafa", "comp_size": 54328, "compute_sec": 0.188728}
+{"ts": 1795545101.458426, "event": "task_assigned", "task_id": 254, "worker_id": "shafa", "size": 4194304}
+{"ts": 1795545101.476182, "event": "task_done", "task_id": 249, "worker_id": "rama", "comp_size": 54472, "compute_sec": 0.247529}
+{"ts": 1795545101.480382, "event": "task_assigned", "task_id": 255, "worker_id": "rama", "size": 4194304}
+{"ts": 1795545101.579225, "event": "task_done", "task_id": 250, "worker_id": "raden", "comp_size": 54260, "compute_sec": 0.282189}
+{"ts": 1795545101.583582, "event": "task_assigned", "task_id": 256, "worker_id": "raden", "size": 4194304}
+{"ts": 1795545101.704598, "event": "task_done", "task_id": 254, "worker_id": "shafa", "comp_size": 54364, "compute_sec": 0.189209}
+{"ts": 1795545101.7049541, "event": "task_assigned", "task_id": 0, "worker_id": "shafa", "size": 1500}
+{"ts": 1795545101.712596, "event": "task_done", "task_id": 0, "worker_id": "shafa", "comp_size": 612, "compute_sec": 0.004519}
+{"ts": 1795545101.713866, "event": "task_done", "task_id": 253, "worker_id": "ristin", "comp_size": 54296, "compute_sec": 0.206125}
+{"ts": 1795545101.7866619, "event": "task_done", "task_id": 255, "worker_id": "rama", "comp_size": 54320, "compute_sec": 0.242581}
+{"ts": 1795545101.836566, "event": "task_done", "task_id": 251, "worker_id": "ghea", "comp_size": 54180, "compute_sec": 0.401488}
+{"ts": 1795545101.842554, "event": "task_done", "task_id": 256, "worker_id": "raden", "comp_size": 54336, "compute_sec": 0.208082}
+{"ts": 1795545101.90786, "event": "task_done", "task_id": 252, "worker_id": "alif", "comp_size": 54248, "compute_sec": 0.389101}
+{"ts": 1795545101.91463, "event": "worker_disconnected", "worker_id": "ristin"}
+{"ts": 1795545101.91521, "event": "worker_disconnected", "worker_id": "ghea"}
+{"ts": 1795545101.916223, "event": "worker_disconnected", "worker_id": "shafa"}
+{"ts": 1795545101.919878, "event": "worker_disconnected", "worker_id": "rama"}
+{"ts": 1795545101.920995, "event": "worker_disconnected", "worker_id": "raden"}
+{"ts": 1795545101.9229171, "event": "worker_disconnected", "worker_id": "alif"}
+{"ts": 1795545101.952395, "event": "run_finished", "tasks_ok": 257, "tasks_failed": 0, "time_s": 36.757638}

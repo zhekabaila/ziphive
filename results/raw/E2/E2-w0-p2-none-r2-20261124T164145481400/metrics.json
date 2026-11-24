@@ -1,0 +1,24 @@
+{
+  "mode": "local",
+  "procs": 2,
+  "algo": "lzma",
+  "level": 6,
+  "chunk_mb": 4,
+  "repeat": 1,
+  "tasks": 257,
+  "tasks_ok": 257,
+  "tasks_failed": 0,
+  "total_orig_bytes": 1073743324,
+  "total_comp_bytes": 408009288,
+  "total_mb": 1024.001431,
+  "ratio": 2.631664,
+  "time_s": 51.950788,
+  "throughput_mbs": 19.710989,
+  "busy_per_process": {
+    "26197": 51.194564,
+    "26198": 51.22911
+  },
+  "errors": [],
+  "simulated": false,
+  "started_at": "2026-11-24T16:41:45+00:00"
+}

@@ -1,0 +1,16 @@
+{
+  "mode": "sequential",
+  "algo": "lzma",
+  "level": 6,
+  "chunk_mb": 4,
+  "repeat": 1,
+  "tasks": 257,
+  "total_orig_bytes": 1073743324,
+  "total_comp_bytes": 408009288,
+  "total_mb": 1024.001431,
+  "ratio": 2.631664,
+  "time_s": 84.40215,
+  "throughput_mbs": 12.132409,
+  "simulated": false,
+  "started_at": "2026-11-24T16:34:23+00:00"
+}

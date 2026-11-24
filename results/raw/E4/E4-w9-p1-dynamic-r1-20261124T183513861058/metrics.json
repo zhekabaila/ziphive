@@ -1,0 +1,97 @@
+{
+  "mode": "distributed",
+  "algo": "lzma",
+  "level": 6,
+  "chunk_mb": 4,
+  "repeat": 1,
+  "scheduler": "dynamic",
+  "workers": 9,
+  "worker_stats": [
+    {
+      "worker_id": "shafa",
+      "hostname": "shafa",
+      "procs": 1,
+      "tasks_done": 41,
+      "tasks_failed": 0,
+      "busy_sec": 26.450583
+    },
+    {
+      "worker_id": "raden",
+      "hostname": "raden",
+      "procs": 1,
+      "tasks_done": 30,
+      "tasks_failed": 0,
+      "busy_sec": 27.610185
+    },
+    {
+      "worker_id": "alif",
+      "hostname": "alif",
+      "procs": 1,
+      "tasks_done": 21,
+      "tasks_failed": 0,
+      "busy_sec": 28.14445
+    },
+    {
+      "worker_id": "rama",
+      "hostname": "rama",
+      "procs": 1,
+      "tasks_done": 31,
+      "tasks_failed": 0,
+      "busy_sec": 27.333968
+    },
+    {
+      "worker_id": "ristin",
+      "hostname": "ristin",
+      "procs": 1,
+      "tasks_done": 39,
+      "tasks_failed": 0,
+      "busy_sec": 25.927216
+    },
+    {
+      "worker_id": "ghea",
+      "hostname": "ghea",
+      "procs": 1,
+      "tasks_done": 18,
+      "tasks_failed": 0,
+      "busy_sec": 29.261718
+    },
+    {
+      "worker_id": "fawwaz",
+      "hostname": "fawwaz",
+      "procs": 1,
+      "tasks_done": 30,
+      "tasks_failed": 0,
+      "busy_sec": 27.607256
+    },
+    {
+      "worker_id": "zia",
+      "hostname": "zia",
+      "procs": 1,
+      "tasks_done": 23,
+      "tasks_failed": 0,
+      "busy_sec": 29.830009
+    },
+    {
+      "worker_id": "kenanga",
+      "hostname": "kenanga",
+      "procs": 1,
+      "tasks_done": 24,
+      "tasks_failed": 0,
+      "busy_sec": 27.872213
+    }
+  ],
+  "tasks": 257,
+  "tasks_ok": 257,
+  "tasks_failed": 0,
+  "tasks_retried": 0,
+  "failed_tasks": [],
+  "total_orig_bytes": 1073743324,
+  "total_comp_bytes": 408009288,
+  "total_mb": 1024.001431,
+  "ratio": 2.631664,
+  "imbalance": 1.073719,
+  "time_s": 33.392779,
+  "throughput_mbs": 30.665355,
+  "simulated": false,
+  "started_at": "2026-11-24T18:35:13+00:00"
+}
