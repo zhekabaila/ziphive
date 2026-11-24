@@ -61,9 +61,9 @@ BLOCKS: list[tuple[str, Any]] = [
         "bernama ZipHive yang memecah dataset menjadi chunk berukuran 4 MiB, membagikan chunk "
         "tersebut ke sembilan Worker melalui koneksi TCP, dan mengumpulkan kembali hasil kompresi "
         "beserta verifikasi SHA-256. Soal menuntut minimal sepuluh node fisik. Pelaksanaan pada "
-        "2026-11-22 memakai sepuluh node virtual pada satu laptop, yaitu satu Master pada sistem "
+        "2026-11-24 memakai sepuluh node virtual pada satu laptop, yaitu satu Master pada sistem "
         "utama dan sembilan Worker berupa container, "
-        "sesuai keputusan ADR-015. Deviasi ini diungkap "
+        "sesuai keputusan ADR-019. Deviasi ini diungkap "
         "pada Bab III dan Bab IV agar pembaca tidak menyimpulkan bahwa pengukuran dilakukan pada "
         "sepuluh perangkat terpisah.",
     ),
@@ -117,9 +117,10 @@ BLOCKS: list[tuple[str, Any]] = [
         [
             "Sepuluh node dijalankan sebagai node virtual "
             "pada satu laptop, bukan sepuluh perangkat "
-            "fisik terpisah, sesuai ADR-015.",
+            "fisik terpisah, sesuai ADR-019. Kapasitas kesembilan Worker dibuat berbeda-beda "
+            "melalui kuota prosesor dan memori.",
             "Dataset yang dipakai adalah dataset sintetis "
-            "2048 MiB berisi delapan berkas dengan seed "
+            "1024 MiB berisi delapan berkas dengan seed "
             "20261122, bukan korpus Silesia, karena korpus tersebut tidak tersedia secara luring.",
             "Algoritma kompresi yang diuji adalah `lzma` preset 6 dengan ukuran chunk 4 MiB.",
             "Master tidak direplikasi sehingga menjadi titik kegagalan tunggal, dan hal ini "
@@ -488,129 +489,70 @@ BLOCKS: list[tuple[str, Any]] = [
     (
         "p",
         "Kesepuluh node dijalankan pada satu laptop. Node pertama berperan sebagai Master dan "
-        "berjalan langsung pada sistem operasi utama, "
-        "sedangkan sembilan node lain berperan sebagai "
-        "Worker dan berjalan sebagai container Linux di atas satu mesin virtual. Setiap container "
-        "memperoleh hostname dan alamat IP sendiri sehingga dapat diperlakukan sebagai node "
-        "terpisah, tetapi seluruhnya berbagi inti prosesor dan memori mesin virtual yang sama. "
-        "Spesifikasi setiap node tercantum pada Tabel 3.1.",
+        "berjalan langsung pada sistem operasi utama, sedangkan sembilan node lain berperan "
+        "sebagai Worker dan berjalan sebagai container Linux di atas satu mesin virtual. Setiap "
+        "container memperoleh hostname sendiri sehingga dapat diperlakukan sebagai node terpisah, "
+        "dan kapasitasnya sengaja dibuat tidak seragam dengan memberi kuota prosesor serta memori "
+        "yang berbeda-beda. Kuota tersebut benar-benar dipasang pada tingkat sistem operasi, "
+        "bukan hanya dicatat, sehingga node berkuota setengah prosesor memang berjalan lebih "
+        "lambat daripada node berkuota satu prosesor. Spesifikasi setiap node tercantum pada "
+        "Tabel 3.1.",
     ),
     (
         "table",
         {
             "caption": "Tabel 3.1 Spesifikasi Sepuluh Node Virtual",
-            "widths": [700, 900, 1600, 1200, 1500, 1500, 1300],
+            "widths": [1100, 900, 1500, 1700, 1200, 1200],
             "header": [
                 "Node",
                 "Peran",
-                "Hostname",
-                "IP",
+                "Alamat",
                 "Sistem operasi",
-                "CPU dan memori",
-                "Python",
+                "Kuota CPU",
+                "Kuota RAM",
             ],
             "rows": [
                 [
-                    "n1",
+                    "host",
                     "Master",
-                    "Zhekas-MacBook-Air.local",
                     "192.168.0.105",
                     "macOS 26.6.2",
-                    "Apple M1, 8 core logis, 8 GiB",
-                    "3.14.4",
+                    "8 core logis",
+                    "8 GiB",
                 ],
-                [
-                    "n2",
-                    "Worker",
-                    "w1",
-                    "172.17.0.2",
-                    "Alpine Linux 3.20",
-                    "6 core logis, 3,8 GiB",
-                    "3.12.13",
-                ],
-                [
-                    "n3",
-                    "Worker",
-                    "w2",
-                    "172.17.0.3",
-                    "Alpine Linux 3.20",
-                    "6 core logis, 3,8 GiB",
-                    "3.12.13",
-                ],
-                [
-                    "n4",
-                    "Worker",
-                    "w3",
-                    "172.17.0.4",
-                    "Alpine Linux 3.20",
-                    "6 core logis, 3,8 GiB",
-                    "3.12.13",
-                ],
-                [
-                    "n5",
-                    "Worker",
-                    "w4",
-                    "172.17.0.5",
-                    "Alpine Linux 3.20",
-                    "6 core logis, 3,8 GiB",
-                    "3.12.13",
-                ],
-                [
-                    "n6",
-                    "Worker",
-                    "w5",
-                    "172.17.0.6",
-                    "Alpine Linux 3.20",
-                    "6 core logis, 3,8 GiB",
-                    "3.12.13",
-                ],
-                [
-                    "n7",
-                    "Worker",
-                    "w6",
-                    "172.17.0.7",
-                    "Alpine Linux 3.20",
-                    "6 core logis, 3,8 GiB",
-                    "3.12.13",
-                ],
-                [
-                    "n8",
-                    "Worker",
-                    "w7",
-                    "172.17.0.8",
-                    "Alpine Linux 3.20",
-                    "6 core logis, 3,8 GiB",
-                    "3.12.13",
-                ],
-                [
-                    "n9",
-                    "Worker",
-                    "w8",
-                    "172.17.0.9",
-                    "Alpine Linux 3.20",
-                    "6 core logis, 3,8 GiB",
-                    "3.12.13",
-                ],
-                [
-                    "n10",
-                    "Worker",
-                    "w9",
-                    "172.17.0.10",
-                    "Alpine Linux 3.20",
-                    "6 core logis, 3,8 GiB",
-                    "3.12.13",
-                ],
+                ["shafa", "Worker", "172.17.0.x", "Alpine Linux 3.20", "1,00 core", "480 MB"],
+                ["raden", "Worker", "172.17.0.x", "Alpine Linux 3.20", "0,75 core", "416 MB"],
+                ["alif", "Worker", "172.17.0.x", "Alpine Linux 3.20", "0,50 core", "352 MB"],
+                ["rama", "Worker", "172.17.0.x", "Alpine Linux 3.20", "0,75 core", "416 MB"],
+                ["ristin", "Worker", "172.17.0.x", "Alpine Linux 3.20", "1,00 core", "480 MB"],
+                ["ghea", "Worker", "172.17.0.x", "Alpine Linux 3.20", "0,50 core", "352 MB"],
+                ["fawwaz", "Worker", "172.17.0.x", "Alpine Linux 3.20", "0,75 core", "416 MB"],
+                ["zia", "Worker", "172.17.0.x", "Alpine Linux 3.20", "0,50 core", "352 MB"],
+                ["kenanga", "Worker", "172.17.0.x", "Alpine Linux 3.20", "1,00 core", "480 MB"],
             ],
-            "mono": [3],
+            "mono": [2],
         },
     ),
     (
         "p",
+        "Seluruh Worker memakai image Alpine Linux 3.20 dengan Python 3.12.13 dan psutil 5.9.8. "
+        "Mesin virtual yang menampung kesembilan Worker berukuran enam prosesor dan empat gibibyte "
+        "memori. Jumlah batas memori seluruh Worker adalah 3.744 megabyte sehingga masih muat, "
+        "sedangkan jumlah kuota prosesornya sengaja dibuat 6,75 core, yaitu lebih besar daripada "
+        "enam inti yang tersedia. Oversubscription ini disengaja agar sembilan Worker berbagi inti "
+        "yang sama, seperti pada kumpulan laptop nyata dengan jumlah inti terbatas. Karena "
+        "kapasitas node tidak "
+        "seragam, urutan pemakaian node pada eksperimen skalabilitas dibuat tetap: satu Worker "
+        "memakai shafa, dua Worker memakai shafa dan raden, empat Worker menambahkan alif dan "
+        "rama, enam Worker menambahkan ristin dan ghea, dan sembilan Worker memakai seluruh node. "
+        "Dengan cara ini setiap ulangan pada jumlah Worker yang sama memakai mesin yang sama.",
+    ),
+    (
+        "p",
         "Alamat IP pada Tabel 3.1 adalah alamat dinamis yang diberikan oleh jaringan container dan "
-        "jaringan rumah, sehingga dapat berubah ketika container dijalankan ulang. Nilai CPU dan "
-        "memori pada sembilan Worker mengikuti batas mesin virtual yang dipakai, bukan kapasitas "
-        "penuh laptop. Daftar node beserta alamatnya "
-        "sebagaimana terlihat pada saat pengambilan bukti "
+        "jaringan rumah, sehingga dapat berubah ketika container dijalankan ulang. Alamat tersebut "
+        "tidak dipakai untuk konfigurasi apa pun karena setiap Worker selalu menyambung keluar ke "
+        "Master. Daftar node beserta alamatnya sebagaimana terlihat pada saat pengambilan bukti "
         "ditunjukkan pada Gambar 3.2.",
     ),
     (
@@ -639,8 +581,8 @@ BLOCKS: list[tuple[str, Any]] = [
         "kecil daripada ukuran chunk. Setiap task menyimpan "
         "nomor, nama berkas, indeks, posisi awal, "
         "panjang, status, jumlah percobaan, Worker "
-        "pemegang, dan cap waktu. Dataset 2048 MiB dengan "
-        "delapan berkas menghasilkan 513 task pada setiap run.",
+        "pemegang, dan cap waktu. Dataset 1024 MiB dengan "
+        "delapan berkas menghasilkan 257 task pada setiap run.",
     ),
     (
         "p",
@@ -803,8 +745,8 @@ BLOCKS: list[tuple[str, Any]] = [
         "Eksperimen disusun mengikuti kebutuhan soal, yaitu pengukuran pemrosesan berurutan, "
         "pemrosesan paralel pada satu mesin, pemrosesan terdistribusi, penyeimbangan beban, "
         "ketahanan terhadap kegagalan, dan skalabilitas jumlah Worker. Setiap konfigurasi diulang "
-        "tiga kali dengan jeda 30 detik, dan urutan ulangan diletakkan di luar urutan konfigurasi "
-        "agar pergeseran beban mesin tidak membiaskan satu konfigurasi tertentu. Rancangan lengkap "
+        "tiga kali dengan jeda 10 detik, dan seluruh konfigurasi diukur dalam satu rangkaian "
+        "berurutan agar keadaan mesin tidak bergeser di tengah pengukuran. Rancangan lengkap "
         "tercantum pada Tabel 3.3.",
     ),
     (
@@ -867,16 +809,28 @@ BLOCKS: list[tuple[str, Any]] = [
             "widths": [2600, 6100],
             "header": ["Parameter", "Nilai"],
             "rows": [
-                ["Dataset", "Sintetis data/bench, 2048 MiB, 8 berkas, seed 20261122"],
+                ["Dataset", "Sintetis data/bench1024, 1024 MiB, 8 berkas, seed 20261122"],
                 ["Algoritma dan level", "lzma preset 6"],
                 ["Ukuran chunk", "4 MiB"],
                 ["Jumlah pengulangan berkas", "1"],
-                ["Jumlah task per run", "513"],
-                ["Ulangan", "3 kali per konfigurasi, jeda 30 detik"],
+                ["Jumlah task per run", "257"],
+                ["Ulangan", "3 kali per konfigurasi, jeda 10 detik"],
+                ["Run pemanasan", "1 run sebelum pengumpulan data, tidak dihitung"],
                 ["Worker terdistribusi", "9 Worker, satu proses kompresi per Worker"],
-                ["Heartbeat", "interval 2,0 detik, batas 6,0 detik, batas percobaan 3"],
+                ["Heartbeat", "interval 2,0 detik, batas 20,0 detik, batas percobaan 5"],
             ],
         },
+    ),
+    (
+        "p",
+        "Sebelum pengumpulan data dijalankan satu run pemanasan dengan sembilan Worker yang "
+        "keluarannya tidak dihitung. Run ini dimaksudkan agar berkas dataset sudah berada di cache "
+        "sistem berkas ketika run yang dihitung berjalan. Pada percobaan pendahuluan tanpa run "
+        "pemanasan, run satu Worker pada ulangan pertama memerlukan 333,6 detik, sedangkan dua "
+        "ulangan berikutnya hanya 112,7 dan 112,4 detik. Setelah run pemanasan dijalankan, ketiga "
+        "ulangan satu Worker pada data final menghasilkan 119,12; 117,71; dan 119,12 detik, "
+        "sehingga tidak ada lagi ulangan pertama yang jauh lebih lambat. Data run pemanasan "
+        "disimpan terpisah dan tidak dimasukkan ke berkas ringkasan.",
     ),
     (
         "p",
@@ -988,11 +942,13 @@ BLOCKS: list[tuple[str, Any]] = [
         "code",
         [
             "# 1. Master di host, menunggu sembilan Worker",
-            "PYTHONPATH=src python -m pcomp.master --input data/bench --out output/run1 \\",
+            "PYTHONPATH=src python -m pcomp.master --input data/bench1024 --out output/run1 \\",
             "  --expect-workers 9 --scheduler dynamic --host 0.0.0.0 --port 5050",
             "",
-            "# 2. Satu Worker di dalam container (diulang untuk w1 sampai w9)",
-            "python3 -m pcomp.worker --master host.docker.internal:5050 --id w1 --procs 1",
+            "# 2. Satu Worker di dalam container untuk setiap node pada config/nodes-virtual.toml",
+            "docker run -d --name ziphive-alif --hostname alif --cpus 0.5 --memory 352m \\",
+            '  -v "$PWD":/app:ro -e PYTHONPATH=/app/src -w /app ziphive-node:min \\',
+            "  python3 -m pcomp.worker --master host.docker.internal:5050 --id alif --procs 1",
             "",
             "# 3. Verifikasi hasil setelah run selesai",
             "python -m pcomp.tools.verify --manifest output/run1/manifest.json",
@@ -1042,9 +998,9 @@ BLOCKS: list[tuple[str, Any]] = [
     (
         "p",
         "Pemrosesan berurutan pada satu proses menjadi dasar pembanding seluruh konfigurasi lain. "
-        "Pada dataset 2048 MiB dengan 513 task, pemrosesan "
-        "berurutan memerlukan waktu 143,56 ± 6,79 "
-        "detik dengan throughput 14,29 ± 0,66 MB/s dan penggunaan CPU sebesar 99,69 ± 0,06 persen. "
+        "Pada dataset 1024 MiB dengan 257 task, pemrosesan "
+        "berurutan memerlukan waktu 81,89 ± 1,30 "
+        "detik dengan throughput 12,51 ± 0,20 MB/s dan penggunaan CPU sebesar 99,65 ± 0,05 persen. "
         "Nilai CPU tersebut menunjukkan bahwa pemrosesan berurutan memang terikat pada satu inti "
         "prosesor. Ringkasan hasil tersebut tercantum pada Tabel 4.2.",
     ),
@@ -1055,32 +1011,33 @@ BLOCKS: list[tuple[str, Any]] = [
             "widths": [3200, 5500],
             "header": ["Metrik", "Nilai"],
             "rows": [
-                ["Waktu penyelesaian", "143,56 ± 6,79 detik"],
-                ["Throughput", "14,29 ± 0,66 MB/s"],
-                ["Jumlah task", "513"],
+                ["Waktu penyelesaian", "81,89 ± 1,30 detik"],
+                ["Throughput", "12,51 ± 0,20 MB/s"],
+                ["Jumlah task", "257"],
                 ["Rasio kompresi", "2,632"],
-                ["Penggunaan CPU", "99,69 ± 0,06 persen"],
-                ["Ulangan", "138,26 detik, 141,20 detik, dan 151,21 detik"],
+                ["Penggunaan CPU", "99,65 ± 0,05 persen"],
+                ["Ulangan", "80,83 detik, 81,50 detik, dan 83,34 detik"],
             ],
         },
     ),
     (
         "p",
-        "Sebaran tiga ulangan pada E1 sebesar 6,79 detik atau sekitar 4,7 persen dari rata-rata. "
+        "Sebaran tiga ulangan pada E1 hanya 1,30 detik atau sekitar 1,6 persen dari rata-rata. "
         "Nilai ini dipakai sebagai acuan pembacaan seluruh eksperimen lain, yaitu selisih antar "
         "konfigurasi yang lebih kecil daripada sebaran "
         "tersebut tidak ditafsirkan sebagai perbedaan "
-        "yang nyata. Pada konfigurasi p = 1 dari E2, waktu yang tercatat 152,46 ± 3,80 detik atau "
-        "sekitar 6 persen lebih lama daripada E1 karena "
-        "harness menyiapkan dataset, mencatat sumber "
-        "daya setiap detik, dan menjalankan Worker sebagai proses terpisah.",
+        "yang nyata. Pada konfigurasi p = 1 dari E2, waktu yang tercatat 80,82 ± 6,48 detik, "
+        "praktis sama dengan E1. Artinya tambahan biaya harness, yaitu penyiapan dataset, "
+        "pencatatan sumber daya setiap detik, dan Worker sebagai proses terpisah, masih berada di "
+        "dalam rentang sebaran pengukuran dan tidak terlihat sebagai penambahan waktu yang "
+        "berarti.",
     ),
     (
         "p",
         "Penambahan proses pada satu mesin menurunkan waktu penyelesaian, tetapi efisiensinya "
         "menurun seiring bertambahnya proses. Waktu turun "
-        "dari 152,46 detik pada p = 1 menjadi 42,31 "
-        "detik pada p = 8, sedangkan efficiency turun dari 1,010 menjadi 0,463. Hasil lengkap E2 "
+        "dari 80,82 detik pada p = 1 menjadi 22,28 "
+        "detik pada p = 8, sedangkan efficiency turun dari 1,05 menjadi 0,48. Hasil lengkap E2 "
         "tercantum pada Tabel 4.3.",
     ),
     (
@@ -1090,10 +1047,10 @@ BLOCKS: list[tuple[str, Any]] = [
             "widths": [700, 2000, 2000, 2000, 2000],
             "header": ["p", "Waktu (detik)", "Speedup", "Efficiency", "Throughput (MB/s)"],
             "rows": [
-                ["1", "152,46 ± 3,80", "1,010 ± 0,025", "1,010 ± 0,025", "13,44 ± 0,34"],
-                ["2", "88,42 ± 2,09", "1,742 ± 0,041", "0,871 ± 0,021", "23,17 ± 0,55"],
-                ["4", "51,48 ± 2,39", "2,995 ± 0,138", "0,749 ± 0,034", "39,84 ± 1,83"],
-                ["8", "42,31 ± 6,71", "3,708 ± 0,646", "0,463 ± 0,081", "49,31 ± 8,59"],
+                ["1", "80,82 ± 6,48", "1,05 ± 0,09", "1,05 ± 0,09", "12,73 ± 1,06"],
+                ["2", "48,51 ± 5,11", "1,75 ± 0,20", "0,88 ± 0,10", "21,28 ± 2,38"],
+                ["4", "34,53 ± 6,64", "2,51 ± 0,54", "0,63 ± 0,14", "30,50 ± 6,58"],
+                ["8", "22,28 ± 3,92", "3,88 ± 0,76", "0,48 ± 0,09", "47,05 ± 9,21"],
             ],
         },
     ),
@@ -1103,8 +1060,8 @@ BLOCKS: list[tuple[str, Any]] = [
         "karena seluruh proses berada pada satu mesin. Penyebab utamanya adalah perebutan sumber "
         "daya bersama, yaitu delapan proses `lzma` preset 6 memakai memori besar dan bersaing pada "
         "bandwidth memori serta cache, sementara harness juga mencatat penggunaan sumber daya pada "
-        "satu inti. Konfigurasi p = 8 juga memiliki sebaran terbesar dengan simpangan baku 6,71 "
-        "detik atau 16 persen dari rata-rata, sehingga "
+        "satu inti. Konfigurasi p = 8 juga memiliki sebaran besar dengan simpangan baku 3,92 "
+        "detik atau 18 persen dari rata-rata, sehingga "
         "nilainya dibaca sebagai batas praktis, bukan "
         "angka yang presisi.",
     ),
@@ -1151,11 +1108,13 @@ BLOCKS: list[tuple[str, Any]] = [
     (
         "p",
         "Konfigurasi terdistribusi dengan satu Master dan sembilan Worker menyelesaikan pekerjaan "
-        "dalam 62,31 ± 5,84 detik atau sekitar 2,301 kali "
-        "lebih cepat daripada pemrosesan berurutan. "
+        "dalam 33,09 ± 0,12 detik atau sekitar 2,59 kali "
+        "lebih cepat daripada pemrosesan berurutan yang "
+        "diukur pada rangkaian yang sama, yaitu 85,77 detik, "
+        "dan 2,47 kali lebih cepat daripada E1. "
         "Dibandingkan satu Worker container yang memerlukan "
-        "247,15 detik, konfigurasi sembilan Worker "
-        "sekitar 3,97 kali lebih cepat. Kedua angka "
+        "118,65 detik pada E6, konfigurasi sembilan Worker "
+        "sekitar 3,59 kali lebih cepat. Angka terakhir "
         "berbeda karena satu Worker container lebih lambat "
         "daripada pemrosesan berurutan pada mesin yang sama. Hasil lengkap E3 tercantum pada Tabel "
         "4.4.",
@@ -1167,41 +1126,41 @@ BLOCKS: list[tuple[str, Any]] = [
             "widths": [4200, 4500],
             "header": ["Metrik", "Nilai"],
             "rows": [
-                ["Waktu penyelesaian", "62,31 ± 5,84 detik"],
-                ["Speedup terhadap E1", "2,301 ± 0,205"],
-                ["Speedup terhadap satu Worker container", "3,97"],
-                ["Efficiency terhadap sembilan Worker", "0,256 ± 0,023"],
-                ["Imbalance factor", "1,026 ± 0,020"],
-                ["Penggunaan CPU Master", "8,10 ± 0,26 persen"],
-                ["Throughput", "33,05 ± 2,94 MB/s"],
+                ["Waktu penyelesaian", "33,09 ± 0,12 detik"],
+                ["Speedup terhadap sequential satu rangkaian (85,77 detik)", "2,59 ± 0,01"],
+                ["Speedup terhadap E1 (81,89 detik)", "2,47"],
+                ["Speedup terhadap satu Worker container", "3,59"],
+                ["Efficiency terhadap sembilan Worker", "0,29 ± 0,00"],
+                ["Imbalance factor", "1,05 ± 0,01"],
+                ["Penggunaan CPU Master", "9,18 ± 0,09 persen"],
+                ["Throughput", "30,95 ± 0,11 MB/s"],
             ],
         },
     ),
     (
         "p",
-        "Imbalance factor sebesar 1,026 menunjukkan bahwa penjadwalan dinamis membagi task hampir "
-        "merata, karena selisih waktu sibuk antar Worker hanya sekitar 2,6 persen. Penggunaan CPU "
-        "Master hanya 8,10 persen, sehingga Master tidak terikat oleh CPU. Yang membatasi kinerja "
+        "Imbalance factor sebesar 1,05 menunjukkan bahwa penjadwalan dinamis membagi task hampir "
+        "merata, karena selisih waktu sibuk antar Worker hanya sekitar 5 persen. Penggunaan CPU "
+        "Master hanya 9,18 persen, sehingga Master tidak terikat oleh CPU. Yang membatasi kinerja "
         "adalah penulisan hasil dan penghitungan hash di "
         "Master yang berjalan berurutan untuk setiap "
         "chunk yang masuk, ditambah sembilan Worker yang berbagi enam inti prosesor mesin virtual.",
     ),
     (
         "p",
-        "Tiga ulangan E3 menghasilkan 58,53 detik, 69,03 detik, dan 59,37 detik. Nilai 69,03 detik "
-        "merupakan pencilan karena beban mesin meningkat sesaat, dan imbalance factor pada run "
-        "tersebut juga naik menjadi 1,048. Sebaran ini "
-        "tetap lebih kecil daripada selisih antara E3 "
-        "dan konfigurasi lain yang dibandingkan, sehingga kesimpulan perbandingan tidak berubah.",
+        "Tiga ulangan E3 menghasilkan 33,03 detik, 33,22 detik, dan 33,00 detik. Sebaran sebesar "
+        "0,12 detik atau 0,4 persen dari rata-rata menunjukkan bahwa konfigurasi ini stabil, dan "
+        "seluruh run berakhir dengan status verifikasi berhasil tanpa satu pun task diulang. "
+        "Nilai tersebut dipakai sebagai acuan pembanding sembilan Worker pada E4, E5, dan E6.",
     ),
     ("h2", "4.4 Efektivitas Penjadwalan Dinamis"),
     (
         "p",
         "Pada eksperimen perbandingan, Worker kesembilan diberi perlambatan 0,25 detik per task "
-        "sehingga menjadi Worker paling lambat. Penjadwalan statis menghasilkan makespan 66,78 ± "
-        "1,30 detik dengan imbalance factor 1,222, sedangkan penjadwalan dinamis menghasilkan "
-        "makespan 57,16 ± 0,88 detik dengan imbalance factor 1,038. Makespan penjadwalan dinamis "
-        "14,4 persen lebih pendek. Hasil tersebut tercantum pada Tabel 4.5.",
+        "sehingga menjadi Worker paling lambat. Penjadwalan statis menghasilkan makespan 40,28 ± "
+        "0,68 detik dengan imbalance factor 1,28, sedangkan penjadwalan dinamis menghasilkan "
+        "makespan 33,43 ± 0,20 detik dengan imbalance factor 1,07. Makespan penjadwalan dinamis "
+        "17,0 persen lebih pendek. Hasil tersebut tercantum pada Tabel 4.5.",
     ),
     (
         "table",
@@ -1210,8 +1169,8 @@ BLOCKS: list[tuple[str, Any]] = [
             "widths": [2200, 2300, 2300, 1900],
             "header": ["Scheduler", "Makespan (detik)", "Imbalance factor", "Throughput (MB/s)"],
             "rows": [
-                ["static", "66,78 ± 1,30", "1,222 ± 0,014", "30,67 ± 0,60"],
-                ["dynamic", "57,16 ± 0,88", "1,038 ± 0,007", "35,83 ± 0,55"],
+                ["static", "40,28 ± 0,68", "1,28 ± 0,01", "25,43 ± 0,43"],
+                ["dynamic", "33,43 ± 0,20", "1,07 ± 0,01", "30,63 ± 0,18"],
             ],
         },
     ),
@@ -1219,13 +1178,15 @@ BLOCKS: list[tuple[str, Any]] = [
         "p",
         "Perbedaan tersebut terlihat jelas pada waktu "
         "sibuk setiap Worker. Pada penjadwalan statis, "
-        "setiap Worker menerima tepat 57 task tanpa memperhatikan kecepatannya, sehingga Worker "
-        "lambat menjadi penentu akhir dengan waktu sibuk "
-        "60,7 detik dibanding 46,7 sampai 49,7 detik "
-        "pada Worker lain. Pada penjadwalan dinamis, "
-        "Worker lambat menerima lebih sedikit task, yaitu "
-        "rata-rata 40,3 task berbanding sekitar 57 sampai 62 task pada Worker lain, sehingga waktu "
-        "sibuknya turun menjadi 50,7 detik. Rincian beban tercantum pada Tabel 4.6.",
+        "setiap Worker menerima 28 sampai 29 task tanpa memperhatikan kecepatannya, "
+        "sehingga Worker "
+        "berkuota kecil menjadi penentu akhir dengan waktu sibuk "
+        "36,3 detik pada alif dan 36,0 detik pada ghea, "
+        "dibanding 21,4 detik pada shafa dan ristin yang berkuota satu prosesor penuh. Pada "
+        "penjadwalan dinamis, Worker lambat menerima lebih sedikit task, yaitu 21 sampai 23 task "
+        "pada ghea, zia, dan alif, sedangkan shafa dan ristin menerima 36 sampai 37 task, sehingga "
+        "waktu sibuk seluruh Worker hampir sama pada 26,2 sampai 29,4 detik. Rincian beban "
+        "tercantum pada Tabel 4.6.",
     ),
     (
         "table",
@@ -1234,23 +1195,23 @@ BLOCKS: list[tuple[str, Any]] = [
             "widths": [3400, 2650, 2650],
             "header": ["Worker", "Penjadwalan statis", "Penjadwalan dinamis"],
             "rows": [
-                ["w1", "48,2", "48,3"],
-                ["w2", "49,2", "48,3"],
-                ["w3", "48,5", "48,7"],
-                ["w4", "47,9", "48,4"],
-                ["w5", "47,8", "48,6"],
-                ["w6", "46,7", "48,9"],
-                ["w7", "48,4", "48,9"],
-                ["w8", "49,7", "48,6"],
-                ["w9 (diperlambat)", "60,7", "50,7"],
+                ["shafa (1,00 core)", "21,4", "27,1"],
+                ["raden (0,75 core)", "26,9", "28,2"],
+                ["alif (0,50 core)", "36,3", "29,4"],
+                ["rama (0,75 core)", "25,2", "27,3"],
+                ["ristin (1,00 core)", "21,4", "26,2"],
+                ["ghea (0,50 core)", "36,0", "28,7"],
+                ["fawwaz (0,75 core)", "25,2", "27,7"],
+                ["zia (0,50 core, diperlambat)", "33,6", "29,2"],
+                ["kenanga (1,00 core)", "28,6", "28,0"],
             ],
         },
     ),
     (
         "p",
-        "Kedua konfigurasi memiliki simpangan baku kecil, yaitu 1,30 dan 0,88 detik, jauh di bawah "
-        "selisih makespan sebesar 9,62 detik. Perbedaan "
-        "tersebut karena itu dapat dinyatakan sebagai "
+        "Kedua konfigurasi memiliki simpangan baku kecil, yaitu 0,68 dan 0,20 detik, jauh di bawah "
+        "selisih makespan sebesar 6,85 detik. Perbedaan "
+        "tersebut dapat dinyatakan sebagai "
         "perbedaan yang nyata dan bukan kebetulan pengukuran. Sebaran beban setiap Worker pada "
         "penjadwalan dinamis ditunjukkan pada Gambar 4.6.",
     ),
@@ -1271,11 +1232,11 @@ BLOCKS: list[tuple[str, Any]] = [
         "p",
         "Pengujian fault tolerance dilakukan dengan mematikan satu Worker dan, pada skenario lain, "
         "tiga Worker pada sekitar 50 persen progres. Pada skenario satu Worker mati, run selesai "
-        "dalam 66,27 ± 8,27 detik dengan lama deteksi "
-        "0,26 ± 0,09 detik, lama pemulihan 1,37 ± 0,70 "
-        "detik, dan satu task diulang. Pada skenario tiga Worker mati, run selesai dalam 108,21 ± "
-        "3,82 detik dengan lama deteksi 0,38 ± 0,11 detik, "
-        "lama pemulihan 5,60 ± 5,84 detik, dan 2,67 "
+        "dalam 31,96 ± 1,28 detik dengan lama deteksi "
+        "0,23 ± 0,03 detik, lama pemulihan 0,65 ± 0,08 "
+        "detik, dan satu task diulang. Pada skenario tiga Worker mati, run selesai dalam 31,29 ± "
+        "1,15 detik dengan lama deteksi 0,17 ± 0,02 detik, "
+        "lama pemulihan 2,61 ± 0,50 detik, dan 2,67 "
         "task diulang. Hasil tersebut tercantum pada Tabel 4.7.",
     ),
     (
@@ -1290,8 +1251,8 @@ BLOCKS: list[tuple[str, Any]] = [
                 "Lama pemulihan (detik)",
             ],
             "rows": [
-                ["Satu Worker mati", "66,27 ± 8,27", "0,26 ± 0,09", "1,37 ± 0,70"],
-                ["Tiga Worker mati", "108,21 ± 3,82", "0,38 ± 0,11", "5,60 ± 5,84"],
+                ["Satu Worker mati", "31,96 ± 1,28", "0,23 ± 0,03", "0,65 ± 0,08"],
+                ["Tiga Worker mati", "31,29 ± 1,15", "0,17 ± 0,02", "2,61 ± 0,50"],
             ],
         },
     ),
@@ -1300,10 +1261,13 @@ BLOCKS: list[tuple[str, Any]] = [
         "Setiap run pada skenario ini berakhir dengan status verifikasi berhasil, artinya hasil "
         "dekompresi tetap identik dengan data asli meskipun Worker dimatikan di tengah run. Log "
         "kejadian memuat tiga peristiwa berurutan, yaitu penandaan bahwa kegagalan disuntikkan, "
-        "penandaan Worker mati, dan pengembalian task ke antrean. Lama deteksi di bawah 0,5 detik "
-        "terjadi karena Master memeriksa heartbeat setiap 0,2 detik dan koneksi Worker yang mati "
-        "langsung terlihat tertutup, tanpa menunggu batas 6 detik. Bukti Worker yang dimatikan "
-        "ditunjukkan pada Gambar 4.7.",
+        "penandaan Worker mati, dan pengembalian task ke antrean. Kegagalan disuntikkan dengan "
+        "menghentikan container Worker memakai docker kill, sehingga koneksi TCP-nya tertutup dan "
+        "Master melihatnya sebagai Worker mati. Lama deteksi di bawah 1 detik "
+        "terjadi karena koneksi Worker yang mati langsung terlihat tertutup ketika Master membaca "
+        "socket, tanpa menunggu batas 20 detik. Batas 20 detik hanya berlaku untuk Worker yang "
+        "berhenti mendadak tanpa menutup koneksi, misalnya listrik putus. Bukti Worker yang "
+        "dimatikan ditunjukkan pada Gambar 4.7.",
     ),
     (
         "image",
@@ -1325,14 +1289,19 @@ BLOCKS: list[tuple[str, Any]] = [
     ),
     (
         "p",
-        "Skenario satu Worker mati hampir tidak menambah waktu dibandingkan E3, yaitu 66,27 detik "
-        "berbanding 62,31 detik, karena delapan Worker yang tersisa menyerap task yang dilepas. "
-        "Skenario tiga Worker mati menambah waktu menjadi 108,21 detik karena kapasitas turun dari "
-        "sembilan menjadi enam Worker, tepat pada batas enam inti prosesor yang tersedia. Lama "
-        "pemulihan pada skenario tiga Worker memiliki sebaran besar karena satu ulangan memerlukan "
-        "12,34 detik akibat task yang diulang berupa "
-        "chunk data acak yang paling lama dikompresi dan "
-        "harus dimulai dari awal. Garis waktu pemulihan ditunjukkan pada Gambar 4.8.",
+        "Kedua skenario bahkan sedikit lebih cepat daripada E3 yang tidak kehilangan Worker, yaitu "
+        "31,96 dan 31,29 detik berbanding 33,09 detik. Hal ini masuk akal pada "
+        "lingkungan pengujian "
+        "ini: sembilan container memakai kuota prosesor 6,75 core pada mesin virtual yang hanya "
+        "diberi enam inti, sehingga selalu ada rebutan inti. Ketika satu atau tiga container mati, "
+        "kuota yang tersisa turun menjadi 5,75 atau 4,5 core, rebutan inti berkurang, dan delapan "
+        "atau enam Worker yang masih hidup bekerja lebih cepat per task. Karena itu yang dibaca "
+        "bukan selisih waktu terhadap E3, melainkan bahwa tidak ada satu pun run yang gagal atau "
+        "menggantung meskipun Worker hilang di tengah pekerjaan. Lama pemulihan pada skenario tiga "
+        "Worker lebih panjang daripada skenario satu Worker, yaitu 2,61 berbanding 0,65 detik, "
+        "karena tiga task yang dilepas harus dikerjakan ulang dari awal dan task tersebut berupa "
+        "chunk data acak yang paling lama dikompresi. Garis waktu pemulihan ditunjukkan pada "
+        "Gambar 4.8.",
     ),
     (
         "image",
@@ -1349,35 +1318,46 @@ BLOCKS: list[tuple[str, Any]] = [
     (
         "p",
         "Pengujian skalabilitas membandingkan jumlah Worker 1, 2, 4, 6, dan 9. Waktu menurun dari "
-        "247,15 detik pada satu Worker menjadi 79,28 detik pada enam Worker, tetapi tidak berubah "
-        "berarti ketika jumlah Worker dinaikkan menjadi sembilan, yaitu 79,32 detik. Speedup "
-        "terhadap satu Worker naik dari 1,978 pada dua Worker menjadi 3,487 pada sembilan Worker, "
-        "sedangkan efficiency turun dari 0,722 menjadi "
-        "0,283. Hasil lengkap tercantum pada Tabel 4.8.",
+        "118,65 detik pada satu Worker menjadi 33,50 detik pada sembilan Worker. "
+        "Penurunan terbesar "
+        "terjadi pada penambahan Worker pertama sampai keenam, yaitu dari 118,65 detik menjadi "
+        "38,38 detik, sedangkan penambahan dari enam ke sembilan Worker hanya memendekkan waktu "
+        "menjadi 33,50 detik atau sekitar 12,7 persen. Speedup terhadap satu Worker naik dari 1,53 "
+        "pada dua Worker menjadi 3,09 pada enam Worker dan 3,54 pada sembilan Worker, sedangkan "
+        "efficiency turun dari 1,00 menjadi 0,52 dan 0,39. Hasil lengkap tercantum pada Tabel 4.8.",
     ),
     (
         "table",
         {
             "caption": "Tabel 4.8 Hasil Eksperimen E6 Skalabilitas Jumlah Worker",
             "widths": [900, 2000, 2000, 1900, 1900],
-            "header": ["Worker", "Waktu (detik)", "Speedup", "Efficiency", "Throughput (MB/s)"],
+            "header": [
+                "Worker",
+                "Waktu (detik)",
+                "Speedup terhadap satu Worker",
+                "Efficiency",
+                "Throughput (MB/s)",
+            ],
             "rows": [
-                ["1", "247,15 ± 27,82", "1,000", "0,805", "8,36 ± 0,99"],
-                ["2", "140,50 ± 30,26", "1,978 ± 0,392", "0,722 ± 0,143", "15,00 ± 2,97"],
-                ["4", "98,67 ± 22,00", "2,835 ± 0,663", "0,517 ± 0,121", "21,50 ± 5,03"],
-                ["6", "79,28 ± 12,81", "3,473 ± 0,619", "0,423 ± 0,075", "26,34 ± 4,69"],
-                ["9", "79,32 ± 14,09", "3,487 ± 0,690", "0,283 ± 0,056", "26,44 ± 5,23"],
+                ["1", "118,65 ± 0,81", "1,00", "1,00", "8,63 ± 0,06"],
+                ["2", "77,47 ± 0,75", "1,53", "0,77", "13,22 ± 0,13"],
+                ["4", "52,09 ± 2,22", "2,28", "0,57", "19,68 ± 0,85"],
+                ["6", "38,38 ± 1,42", "3,09", "0,52", "26,71 ± 1,01"],
+                ["9", "33,50 ± 0,23", "3,54", "0,39", "30,57 ± 0,21"],
             ],
         },
     ),
     (
         "p",
-        "Dua hal menonjol pada hasil ini. Pertama, satu Worker container memerlukan 247,15 detik "
+        "Dua hal menonjol pada hasil ini. Pertama, satu Worker container memerlukan 118,65 detik "
         "atau lebih lambat daripada pemrosesan berurutan pada mesin yang sama, sehingga speedup "
-        "terhadap E1 untuk satu Worker hanya 0,805. Kedua, waktu enam Worker dan sembilan Worker "
-        "praktis sama karena mesin virtual hanya diberi enam inti prosesor. Kurva waktu terhadap "
-        "jumlah Worker ditunjukkan pada Gambar 4.9, dan "
-        "kurva tersebut mendatar setelah enam Worker.",
+        "terhadap E1 untuk satu Worker hanya 0,69. Kedua, tambahan waktu yang diperoleh dari "
+        "penambahan Worker makin kecil setelah enam Worker, karena mesin virtual hanya diberi enam "
+        "inti prosesor sedangkan sembilan container memakai kuota 6,75 core. Efficiency sudah "
+        "turun tajam pada penambahan Worker pertama, yaitu dari 1,00 pada satu Worker menjadi 0,77 "
+        "pada dua Worker, dan berakhir pada 0,39 untuk sembilan Worker. Kurva waktu terhadap "
+        "jumlah Worker "
+        "ditunjukkan pada Gambar 4.9.",
     ),
     (
         "image",
@@ -1392,15 +1372,12 @@ BLOCKS: list[tuple[str, Any]] = [
     ),
     (
         "p",
-        "Sebaran waktu pada E6 adalah yang terbesar, "
-        "dengan simpangan baku sampai 30 detik pada dua "
-        "Worker. Penyebabnya terlihat dari urutan run, yaitu ulangan pertama selalu paling lambat "
-        "dan ulangan ketiga paling cepat karena mesin "
-        "masih menyelesaikan pekerjaan latar pada awal "
-        "pengukuran. Karena setiap ulangan memuat kelima "
-        "konfigurasi secara berurutan, perbandingan "
-        "antar jumlah Worker di dalam satu ulangan tetap sahih, sedangkan nilai absolutnya perlu "
-        "dibaca bersama simpangan baku tersebut.",
+        "Sebaran waktu pada E6 kecil, yaitu antara 0,23 dan 2,22 detik atau di bawah 6 persen dari "
+        "rata-rata pada setiap konfigurasi. Ukuran sebaran ini menunjukkan bahwa perbedaan antar "
+        "jumlah Worker pada Tabel 4.8 jauh lebih besar daripada galat pengukurannya, sehingga "
+        "penurunan waktu dari satu Worker sampai sembilan Worker dapat ditafsirkan "
+        "sebagai pengaruh "
+        "jumlah Worker, bukan sebagai kebetulan pengukuran.",
     ),
     ("h2", "4.7 Pembahasan Penyebab Percepatan di Bawah Jumlah Proses"),
     (
@@ -1413,30 +1390,32 @@ BLOCKS: list[tuple[str, Any]] = [
     (
         "bullets",
         [
-            "Worker container lebih lambat daripada proses "
-            "native. Kompresi dijalankan pada Pool di "
-            "dalam container sehingga data melewati lapisan "
-            "container dan mesin virtual. Satu Worker "
-            "container memerlukan 247,15 detik untuk 513 task, sedangkan pemrosesan berurutan pada "
-            "mesin yang sama hanya 143,56 detik, atau sekitar 1,72 kali lebih lambat per task.",
+            "Worker container lebih lambat daripada proses native. Kompresi dijalankan pada Pool "
+            "di dalam container sehingga data melewati lapisan container dan mesin virtual. Satu "
+            "Worker container memerlukan 118,65 detik untuk 257 task, sedangkan pemrosesan "
+            "berurutan pada mesin yang sama hanya 81,89 detik, atau sekitar 1,45 kali lebih lambat "
+            "per task.",
             "Jumlah inti prosesor mesin virtual lebih kecil daripada jumlah Worker. Mesin virtual "
-            "diberi enam inti untuk sembilan Worker, dan buktinya adalah waktu enam Worker serta "
-            "sembilan Worker yang sama, yaitu 79,28 dan 79,32 detik.",
+            "diberi enam inti untuk sembilan Worker, sedangkan jumlah kuota prosesor seluruh "
+            "Worker 6,75 core. Buktinya adalah tambahan waktu yang mengecil: penambahan dari satu "
+            "ke enam Worker memendekkan waktu 68 persen, sedangkan penambahan dari enam ke "
+            "sembilan Worker hanya memendekkan waktu 12,7 persen.",
             "Pemrosesan di Master bersifat berurutan. Master menerima, memverifikasi hash, dan "
-            "menulis setiap chunk satu per satu. Throughput "
-            "tertinggi yang tercatat sekitar 36 MB/s "
-            "pada penjadwalan dinamis E4, sementara uji "
-            "koneksi container ke host mencapai 353 MB/s, "
-            "sehingga batasnya berada pada pemrosesan dan penulisan hasil, bukan pada jaringan.",
-            "Overhead kerangka pengukuran. Harness mencatat "
-            "penggunaan sumber daya setiap detik dan "
-            "menghitung hash pada setiap task. Perbandingan "
-            "E1 sebesar 143,56 detik dengan E2 p = 1 "
-            "sebesar 152,46 detik menunjukkan tambahan sekitar 6 persen.",
+            "menulis setiap chunk satu per satu. Throughput tertinggi yang tercatat 34,13 MB/s "
+            "pada skenario tiga Worker mati E5 dan 30,63 MB/s pada penjadwalan dinamis E4, "
+            "sementara uji socket dari container Worker ke host pada mesin yang sama mengirim "
+            "256 MiB dengan kecepatan 513 MB/s, sehingga batasnya berada pada pemrosesan dan "
+            "penulisan hasil, bukan pada jaringan.",
+            "Overhead kerangka pengukuran pada konfigurasi ini kecil. Harness mencatat penggunaan "
+            "sumber daya setiap detik dan menghitung hash pada setiap task, tetapi perbandingan E1 "
+            "sebesar 81,89 detik dengan E2 p = 1 sebesar 80,82 detik tidak menunjukkan tambahan "
+            "waktu yang berada di luar sebaran pengukuran. Yang lebih menentukan adalah batas "
+            "sumber daya bersama pada butir berikut.",
             "Batas sumber daya bersama pada pemrosesan paralel satu mesin. Efficiency E2 turun "
-            "menjadi 0,463 pada p = 8 karena delapan proses "
+            "menjadi 0,48 pada p = 8 karena delapan proses "
             "lzma bersaing pada bandwidth memori dan "
-            "cache, bukan karena komunikasi jaringan.",
+            "cache, bukan karena komunikasi jaringan. Pola yang sama terlihat pada E6, yaitu "
+            "efficiency turun dari 0,77 pada dua Worker menjadi 0,39 pada sembilan Worker.",
         ],
     ),
     (
@@ -1470,13 +1449,43 @@ BLOCKS: list[tuple[str, Any]] = [
     (
         "bullets",
         [
-            "Seluruh node berada pada satu mesin sesuai ADR-015, sehingga angka tidak mewakili "
+            "Seluruh node berada pada satu mesin sesuai ADR-019, sehingga angka tidak mewakili "
             "jaringan laboratorium dengan perangkat terpisah. Yang terukur adalah overhead "
             "virtualisasi dan pembagian inti prosesor, bukan latensi jaringan fisik.",
-            "Beban latar sistem operasi tidak dapat "
-            "dikendalikan penuh. Aplikasi berat sudah ditutup "
-            "sebelum pengukuran, tetapi layanan sistem sempat aktif pada awal sesi dan menurunkan "
-            "throughput, dengan dampak terlihat pada urutan ulangan E6.",
+            "Kapasitas node dibuat heterogen melalui kuota prosesor dan memori, dan jumlah kuota "
+            "prosesor seluruh Worker (6,75 core) melebihi enam inti mesin virtual. "
+            "Oversubscription "
+            "ini disengaja agar sembilan Worker berbagi inti yang sama, tetapi berarti waktu "
+            "eksekusi dipengaruhi rebutan inti, bukan hanya kecepatan tiap node.",
+            "Beban latar sistem operasi tidak dapat dikendalikan penuh. Aplikasi berat sudah "
+            "ditutup sebelum pengukuran, tetapi layanan sistem tetap aktif. "
+            "Dampaknya terlihat pada "
+            "sesi pengambilan data pertama: konfigurasi yang sama, yaitu sembilan Worker tanpa "
+            "kegagalan, menghasilkan 50,61 detik pada pukul 00.16 dan 31,2 detik pada pukul 01.03, "
+            "sementara pemrosesan berurutan pada mesin yang sama tetap 81,89 dan 79,4 "
+            "detik. Karena "
+            "itu seluruh data terdistribusi E3 sampai E6 diambil ulang dalam satu rangkaian "
+            "berurutan, dan data dari jendela waktu sebelumnya tidak dipakai.",
+            "Kestabilan jendela waktu pengambilan data diperiksa dengan mengukur ulang E3 segera "
+            "setelah rangkaian selesai. Hasilnya 33,4 detik, sedangkan tiga ulangan E3 di awal "
+            "rangkaian 33,03; 33,22; dan 33,00 detik, sehingga selisihnya di bawah 1 persen dan "
+            "perbandingan antar eksperimen dalam rangkaian tersebut sahih.",
+            "Speedup pada Tabel 4.4 dihitung terhadap run sequential yang dijalankan pada awal "
+            "rangkaian terdistribusi, yaitu 85,77 detik. Run tersebut diukur ketika mesin virtual "
+            "sedang hidup, sedangkan E1 diukur dengan mesin virtual mati sehingga lebih cepat, "
+            "yaitu 81,89 detik. Karena itu speedup terhadap E1 menjadi 2,47 dan terhadap run "
+            "sequential rangkaian menjadi 2,59; kedua angka disajikan agar tidak menimbulkan "
+            "kerancuan.",
+            "Kegagalan Worker pada mode container disuntikkan dengan docker kill, bukan dengan "
+            "pesan KILL dari Master. Kedua mekanisme sempat aktif bersamaan pada sesi sebelumnya "
+            "sehingga skenario satu Worker mati sebenarnya mematikan dua Worker. Data E5 pada "
+            "laporan ini diambil setelah mekanisme tersebut diperbaiki, dan jumlah Worker "
+            "yang mati "
+            "sesuai skenario, yaitu satu dan tiga Worker.",
+            "Dataset yang dipakai berukuran 1024 MiB agar muat pada ruang penyimpanan laptop yang "
+            "tersisa di bawah lima gibibyte. Ukuran ini lebih kecil daripada rancangan awal 2048 "
+            "MiB, sehingga waktu total tiap run lebih pendek dan pengaruh overhead tetap terhadap "
+            "waktu menjadi lebih besar.",
             "Payload chunk dihapus setelah verifikasi berhasil untuk menghemat ruang penyimpanan, "
             "sehingga verifikasi ulang memerlukan menjalankan eksperimen kembali. Bukti verifikasi "
             "tetap tersimpan pada berkas log dan manifest.",
@@ -1507,28 +1516,28 @@ BLOCKS: list[tuple[str, Any]] = [
             "dijalankan pada sepuluh node virtual, yaitu satu Master dan sembilan Worker, dengan "
             "seluruh pertukaran data melalui protokol TCP berframe dan verifikasi SHA-256 pada "
             "setiap chunk.",
-            "Pemrosesan berurutan memerlukan waktu 143,56 ± 6,79 detik, sedangkan pemrosesan "
-            "terdistribusi dengan sembilan Worker memerlukan 62,31 ± 5,84 detik atau sekitar 2,301 "
+            "Pemrosesan berurutan memerlukan waktu 81,89 ± 1,30 detik, sedangkan pemrosesan "
+            "terdistribusi dengan sembilan Worker memerlukan 33,09 ± 0,12 detik atau sekitar 2,47 "
             "kali lebih cepat. Pemrosesan paralel pada satu mesin dengan delapan proses memerlukan "
-            "42,31 ± 6,71 detik dengan efficiency 0,463.",
-            "Penjadwalan dinamis menurunkan makespan 14,4 persen dibandingkan penjadwalan statis "
-            "pada kondisi terdapat Worker yang lebih lambat, yaitu 57,16 ± 0,88 detik berbanding "
-            "66,78 ± 1,30 detik, dan menurunkan imbalance factor dari 1,222 menjadi 1,038.",
+            "22,28 ± 3,92 detik dengan efficiency 0,48.",
+            "Penjadwalan dinamis menurunkan makespan 17,0 persen dibandingkan penjadwalan statis "
+            "pada kondisi terdapat Worker yang lebih lambat, yaitu 33,43 ± 0,20 detik berbanding "
+            "40,28 ± 0,68 detik, dan menurunkan imbalance factor dari 1,28 menjadi 1,07.",
             "Fault tolerance berjalan sebagaimana dirancang. Pada skenario satu Worker mati, "
-            "kegagalan terdeteksi dalam 0,26 ± 0,09 detik dan pekerjaan pulih dalam 1,37 ± 0,70 "
-            "detik, sedangkan pada skenario tiga Worker "
-            "mati dibutuhkan 0,38 ± 0,11 detik dan 5,60 ± "
-            "5,84 detik. Seluruh run tetap berakhir dengan verifikasi berhasil.",
+            "kegagalan terdeteksi dalam 0,23 ± 0,03 detik dan pekerjaan pulih dalam 0,65 ± 0,08 "
+            "detik dengan satu task diulang, sedangkan pada skenario tiga Worker mati dibutuhkan "
+            "0,17 ± 0,02 detik dan 2,61 ± 0,50 detik dengan 2,67 task diulang. Seluruh run tetap "
+            "berakhir dengan verifikasi berhasil dan tidak ada run yang menggantung.",
             "Percepatan tidak mencapai jumlah proses atau Worker karena dibatasi kecepatan Worker "
             "container, jumlah inti prosesor mesin virtual, "
             "pemrosesan berurutan di Master, overhead "
             "kerangka pengukuran, dan perebutan sumber daya "
             "bersama pada pemrosesan satu mesin. Batas "
             "kapasitas terlihat jelas pada hasil enam dan sembilan Worker yang praktis sama.",
-            "Skalabilitas jumlah Worker mendatar setelah enam Worker, sesuai jumlah inti prosesor "
-            "yang tersedia pada mesin virtual, sehingga "
-            "penambahan Worker tanpa penambahan inti tidak "
-            "menambah throughput.",
+            "Skalabilitas jumlah Worker masih menurunkan waktu sampai sembilan Worker, tetapi "
+            "tambahannya makin kecil karena jumlah inti prosesor mesin virtual terbatas. Waktu "
+            "turun dari 118,65 detik pada satu Worker menjadi 38,38 detik pada enam Worker dan "
+            "33,50 detik pada sembilan Worker, sedangkan efficiency turun dari 1,00 menjadi 0,39.",
         ],
     ),
     (
