@@ -30,6 +30,12 @@ Dataset, algoritma, level, chunk size, dan `--repeat` sama untuk semua eksperime
 Kolom `kill_workers` ditambahkan pada Fase 9 agar dua skenario E5 (1 Worker dan 3 Worker
 dimatikan) tidak tergabung menjadi satu baris agregat.
 
+Pada mode container, Worker dimatikan dengan `docker kill` dari `scripts/run_experiments.py`
+dan Master dijalankan dengan `--no-inject-kills`. Sebelumnya Master juga mengirim pesan `KILL`
+sehingga dua mekanisme berjalan sekaligus dan jumlah Worker yang mati menjadi dua kali lipat.
+Pada mode `external`, Master tetap mengirim `KILL` karena skrip tidak memiliki akses ke laptop
+Worker.
+
 ## 5. Prosedur satu run (LAN)
 1. Master: `python -m pcomp.master --input data/silesia --expect-workers N --scheduler dynamic --out results/raw/E6/<run_id>`
 2. Worker (tiap node): `python -m pcomp.worker --master <IP>:5050 --id wX`

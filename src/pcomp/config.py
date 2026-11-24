@@ -48,6 +48,7 @@ class WorkerConfig:
     fail_after_sec: float
     task_fail_rate: float
     seed: int
+    socket_timeout: float = constants.DEFAULT_WORKER_SOCKET_TIMEOUT
 
 
 def load_toml(path: Path) -> dict[str, Any]:
@@ -136,6 +137,8 @@ def _validate_worker(config: WorkerConfig) -> None:
         raise ConfigError("fail_after_sec tidak boleh negatif")
     if not 0.0 <= config.task_fail_rate <= 1.0:
         raise ConfigError("task_fail_rate harus di antara 0 dan 1")
+    if config.socket_timeout <= 0:
+        raise ConfigError("socket_timeout harus lebih besar dari 0")
 
 
 def load_master_config(
@@ -176,6 +179,7 @@ def load_worker_config(
         fail_after_sec=_get_float(data, "fail_after_sec"),
         task_fail_rate=_get_float(data, "task_fail_rate"),
         seed=_get_int(data, "seed"),
+        socket_timeout=float(data.get("socket_timeout", constants.DEFAULT_WORKER_SOCKET_TIMEOUT)),
     )
     _validate_worker(config)
     return config

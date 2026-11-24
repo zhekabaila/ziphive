@@ -80,7 +80,8 @@ Satu tempat untuk seluruh nilai tetap. Tidak ada state yang dapat berubah.
 | Identitas | `PROJECT_NAME="ZipHive"`, `PACKAGE_NAME="pcomp"`, `__version__="1.0.0"` |
 | Protokol | `PROTOCOL_VERSION=1`, `FRAME_PREFIX_SIZE=12` (4 byte panjang header + 8 byte panjang payload), `MAX_HEADER_BYTES=64 KiB`, `MAX_PAYLOAD_BYTES=64 MiB` |
 | Jaringan | `DEFAULT_PORT=5050`, `DEFAULT_SOCKET_TIMEOUT=30.0`, `DEFAULT_CONNECT_TIMEOUT=5.0`, `DEFAULT_CONNECT_ATTEMPTS=10`, backoff `0.5` sampai `5.0` detik |
-| Heartbeat | `DEFAULT_HEARTBEAT_INTERVAL=2.0`, `DEFAULT_HEARTBEAT_TIMEOUT=6.0`, `DEFAULT_MAX_ATTEMPTS=3`, `DEFAULT_BARRIER_TIMEOUT=120.0` |
+| Heartbeat | `DEFAULT_HEARTBEAT_INTERVAL=2.0`, `DEFAULT_HEARTBEAT_TIMEOUT=6.0` (nilai `config/master.toml` 20.0), `DEFAULT_MAX_ATTEMPTS=3` (nilai config 5), `DEFAULT_BARRIER_TIMEOUT=120.0` |
+| Socket Worker | `DEFAULT_WORKER_SOCKET_TIMEOUT=30.0`, dapat ditimpa `socket_timeout` di `config/worker.toml` atau `--socket-timeout` (ADR-020) |
 | Kompresi | `DEFAULT_ALGO="lzma"`, `DEFAULT_LEVEL=6`, `DEFAULT_CHUNK_MB=4`, `DEFAULT_REPEAT=1`, `SIM_SECONDS_PER_MB=0.02` |
 | Metrik | `SYSTEM_SAMPLE_INTERVAL=1.0`, `SYSTEM_CSV_NAME="system.csv"`, `BENCH_ENV_NAME="env.json"` |
 | Lain | `MIB=1024*1024`, `DEFAULT_PROCS=4`, `EXIT_OK=0`, `EXIT_ERROR=1` |
@@ -158,7 +159,7 @@ Implementasi `PROTOCOL.md` bagian 1 dan 2.
 - `close_quietly(sock)` menutup socket tanpa melempar error.
 
 Semua socket yang dibuka pemanggil wajib mendapat timeout. Master memakai
-`DEFAULT_SOCKET_TIMEOUT`; Worker memakai `DEFAULT_HEARTBEAT_TIMEOUT` setelah REGISTER agar
+`DEFAULT_SOCKET_TIMEOUT`; Worker memakai `socket_timeout` (bawaan 30 s, ADR-020) setelah REGISTER agar
 koneksi mati terdeteksi lebih cepat.
 
 ### 2.7 `tasks.py`
@@ -342,7 +343,7 @@ Cetakan akhir: blok metrik lalu `MASTER OK` atau `MASTER FAILED`.
 1. `parse_master_address("host:port")` memvalidasi alamat; `connect_with_retry` mencoba koneksi.
 2. Mengirim `REGISTER` (`worker_id`, `hostname`, `cores=1`, `procs`, `version`) dan menunggu
    `REGISTER_ACK`. Penolakan dilaporkan lewat `_report_rejection` (membaca pesan `ERROR`).
-3. Setelah diterima: `sock.settimeout(DEFAULT_HEARTBEAT_TIMEOUT)`, membuat `Executor(procs)`,
+3. Setelah diterima: `sock.settimeout(config.socket_timeout)`, membuat `Executor(procs)`,
    `HeartbeatSender`, thread `sender`, lalu mengirim `REQUEST(credits=procs)`.
 4. `_receive_loop` menangani `TASK` (membuat `Task` dari header, menyimpan di `_inflight`,
    `executor.submit`), `HEARTBEAT_ACK` (abaikan), `SHUTDOWN` (kembali `EXIT_OK`), dan `ERROR`.
@@ -437,6 +438,10 @@ diinjeksi ikut dihitung.
   ke `env.json` per run.
 - Mode `--local` menjalankan Master dan Worker sebagai subprocess di mesin ini; mode `--lan`
   menjalankan Master saja dan menunggu Worker yang dijalankan manual di node lain.
+- Mode `--lan` dengan `kill_workers > 0` meneruskan `--inject-kills` ke Master agar Master
+  mengirim pesan `KILL`. Opsi `--no-inject-kills` mematikan pengiriman itu, dipakai
+  `scripts/run_experiments.py` ketika Worker dimatikan dengan `docker kill` dari luar agar satu
+  skenario hanya mematikan sejumlah Worker yang dimaksud.
 - Setiap run: siapkan dataset (`--input` atau sintetis), jalankan konfigurasi, verifikasi
   manifest (`_verify`), baca `metrics.json`, hitung metrik tambahan, lalu tambahkan satu baris ke
   `summary.csv` (kolom `SUMMARY_COLUMNS`).
@@ -475,8 +480,7 @@ diinjeksi ikut dihitung.
 | `check_node.py` | Kesiapan node | `python scripts/check_node.py --master host:port`, `--ping-master`, `--json` |
 | `launch_workers.py` | Perintah Worker dari `config/nodes.toml` | `--print`, `--ssh`, `--ssh --dry-run`, `--port`, `--procs`, `--dir` |
 | `pack_source.py` | ZIP sumber | `--list`, `--out`, `--repo` |
-| `run_experiments.py` | Orkestrasi E1-E6 (container atau laptop fisik) | `--exps`, `--reps`, `--pause`, `--input`, `--algo`, `--level`, `--chunk-mb`, `--repeat`, `--workers`, `--procs`, `--throttle`, `--kill-workers`, `--kill-fraction`, `--out-root`, `--timeout`, `--keep-payload`, `--worker-mode docker\|external`, `--port`, `--lan-wait` |
-| `node_common.py` | Helper launcher lintas platform | fungsi murni: `venv_python`, `venv_ready`, `version_ok`, `local_ip`, `worker_command`, `master_command`, `bootstrap_commands`, `write_worker_local_config`, `read_worker_local_config` |
+| `run_experiments.py` | Orkestrasi E1-E6 (container atau laptop fisik) | `--exps`, `--reps`, `--pause`, `--input`, `--algo`, `--level`, `--chunk-mb`, `--repeat`, `--workers`, `--procs`, `--throttle`, `--kill-workers`, `--kill-fraction`, `--out-root`, `--timeout`, `--keep-payload`, `--worker-mode docker\|external`, `--port`, `--lan-wait` || `node_common.py` | Helper launcher lintas platform | fungsi murni: `venv_python`, `venv_ready`, `version_ok`, `local_ip`, `worker_command`, `master_command`, `bootstrap_commands`, `write_worker_local_config`, `read_worker_local_config` |
 | `bootstrap_node.py` | Siapkan satu laptop | `--check-only` (cetak `SETUP OK`), `--no-install`, `--python`, `--root` |
 | `start_worker.py` | Launcher Worker laptop fisik | `--master`, `--id`, `--procs`, `--throttle`, `--once`, `--print-command`, `--no-prompt`, `--retry-delay`, `--log-dir` |
 | `start_master.py` | Launcher Master laptop fisik | `--workers`, `--input`, `--out`, `--port`, `--scheduler`, `--algo`, `--level`, `--chunk-mb`, `--repeat`, `--size-mb`, `--files`, `--seed`, `--inject-kills`, `--inject-kill-fraction`, `--print-plan`, `--no-dataset` |

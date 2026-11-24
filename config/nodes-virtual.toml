@@ -1,0 +1,60 @@
+# Alokasi sumber daya tiap node Worker virtual (ADR-019).
+#
+# 1 Master berjalan di host macOS; 9 Worker berjalan sebagai container Docker di Colima
+# pada laptop yang sama. `cpus` adalah kuota CPU Docker (--cpus) dan `memory_mb` adalah
+# batas memori (--memory). Nilai ini benar-benar diterapkan oleh kernel, bukan catatan
+# di atas kertas: periksa dengan `docker inspect ziphive-shafa --format '{{.HostConfig.NanoCpus}}'`.
+#
+# Alasan dibuat heterogen: node virtual yang identik membuat pengukuran E6 hanya
+# mencerminkan pembagian kerja, bukan pengaruh mesin yang berbeda kemampuan. Dengan
+# kuota berbeda, beban E6 ikut terdistribusi tidak rata seperti pada kumpulan laptop nyata.
+#
+# Mesin virtual Colima diberi 6 CPU dan 4 GiB. Batas memori seluruh Worker (3.744 MB) harus
+# muat di dalamnya, sedangkan kuota CPU sengaja dijumlahkan menjadi 6,75 core, yaitu lebih
+# besar daripada 6 inti mesin virtual. Oversubscription ini disengaja: sembilan Worker berbagi
+# inti yang sama, seperti pada kumpulan laptop dengan jumlah inti terbatas.
+
+[[node]]
+nama = "shafa"
+cpus = 1.0
+memory_mb = 480
+
+[[node]]
+nama = "raden"
+cpus = 0.75
+memory_mb = 416
+
+[[node]]
+nama = "alif"
+cpus = 0.5
+memory_mb = 352
+
+[[node]]
+nama = "rama"
+cpus = 0.75
+memory_mb = 416
+
+[[node]]
+nama = "ristin"
+cpus = 1.0
+memory_mb = 480
+
+[[node]]
+nama = "ghea"
+cpus = 0.5
+memory_mb = 352
+
+[[node]]
+nama = "fawwaz"
+cpus = 0.75
+memory_mb = 416
+
+[[node]]
+nama = "zia"
+cpus = 0.5
+memory_mb = 352
+
+[[node]]
+nama = "kenanga"
+cpus = 1.0
+memory_mb = 480

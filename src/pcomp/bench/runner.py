@@ -555,7 +555,7 @@ def _run_distributed(args: argparse.Namespace, spec: RunSpec, run_dir: Path) -> 
             )
             workers.append(process)
             handles.append(handle)
-        if spec.kill_workers > 0:
+        if spec.kill_workers > 0 and not args.no_inject_kills:
             _inject_kills(run_dir, workers, spec.kill_workers, args.kill_fraction, args.timeout)
 
         code = master.wait(timeout=args.timeout)
@@ -576,7 +576,7 @@ def _run_distributed(args: argparse.Namespace, spec: RunSpec, run_dir: Path) -> 
 def _run_lan(args: argparse.Namespace, spec: RunSpec, run_dir: Path) -> dict[str, Any]:
     port = args.port or _free_port()
     master_args = _master_args(args, spec, run_dir, port)
-    if spec.kill_workers > 0:
+    if spec.kill_workers > 0 and not args.no_inject_kills:
         master_args += [
             "--inject-kills",
             str(spec.kill_workers),
@@ -778,6 +778,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--scheduler", choices=["static", "dynamic"], default="dynamic")
     parser.add_argument("--throttle", type=float, default=0.0, help="jeda Worker terakhir (E4)")
     parser.add_argument("--kill-workers", type=int, default=1, help="Worker yang dimatikan pada E5")
+    parser.add_argument(
+        "--no-inject-kills",
+        action="store_true",
+        help="Master tidak mengirim KILL; dipakai bila Worker dimatikan dari luar (container)",
+    )
     parser.add_argument(
         "--kill-fraction", type=float, default=0.5, help="fraksi task selesai saat kill"
     )

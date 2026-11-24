@@ -584,6 +584,17 @@ class MasterServer:
                     if dropped:
                         for other in self.state.sessions():
                             self._dispatch(other)
+                elif bye_received and session.inflight > 0:
+                    # Worker keluar sendiri sambil masih memegang task (mis. batas tunggu
+                    # socket habis). Hasil task itu tidak akan pernah datang, sehingga task
+                    # wajib dikembalikan ke antrean; tanpa ini run menggantung selamanya
+                    # karena satu task tidak pernah selesai (ADR-020).
+                    dropped = self.state.drop_worker(
+                        session.worker_id, "keluar dengan task berjalan", self.clock()
+                    )
+                    if dropped:
+                        for other in self.state.sessions():
+                            self._dispatch(other)
                 elif bye_received:
                     self.state.remove(session.worker_id)
                 self.events.emit("worker_disconnected", worker_id=session.worker_id)

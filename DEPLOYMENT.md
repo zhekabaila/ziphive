@@ -4,11 +4,15 @@
 > tanpa Docker), pakai `DEPLOYMENT-PHYSICAL.md`. Berkas ini tetap berlaku untuk mereproduksi hasil
 > node virtual (ADR-015).
 
-## 0. Mode 10 node virtual (ADR-015)
-Soal meminta 10 node fisik, tetapi pelaksanaan 2026-11-22 memakai 10 node virtual pada satu laptop:
+## 0. Mode 10 node virtual heterogen (ADR-019)
+Soal meminta minimal 10 node, dan pelaksanaan 2026-11-24 memakai 10 node virtual pada satu laptop:
 1 Master berjalan di host dan 9 Worker berjalan sebagai container Linux, masing-masing dengan
-hostname dan IP sendiri serta `procs = 1`. Laporan dan video wajib menyebut bahwa node bersifat
-virtual, bukan 10 perangkat fisik.
+hostname sendiri serta `procs = 1`. Laporan dan video wajib menyebut bahwa node bersifat virtual,
+bukan 10 perangkat fisik.
+
+Nama node memakai nama anggota kelompok, dan kapasitasnya dibuat berbeda-beda memakai kuota CPU
+dan memori Docker yang benar-benar dipasang. Daftar lengkap ada di `config/nodes-virtual.toml`;
+`scripts/run_experiments.py` membacanya lewat `--nodes-config`.
 
 Image paling ringan yang sudah divalidasi (77,8 MB, Python 3.12.13, psutil 5.9.8):
 
@@ -19,60 +23,71 @@ RUN apk add --no-cache python3 py3-psutil
 EOF
 ```
 
-Menjalankan satu run (contoh port 5090, dataset 64 MiB):
+Mesin virtual Colima harus lebih besar daripada jumlah kuota Worker:
+
+```bash
+colima start --cpu 6 --memory 4 --disk 30
+```
+
+Menjalankan satu run lengkap (seluruh eksperimen, Worker dikelola skrip):
+
+```bash
+.venv/bin/python scripts/run_experiments.py \
+  --exps E1,E2,E6,E3,E4,E5 --reps 3 --input data/bench --out-root results/raw
+```
+
+Satu container secara manual (contoh node `alif`, port 5090, dataset 64 MiB):
 
 ```bash
 mkdir -p output/virtual-10
 PYTHONPATH=src python -m pcomp.master --input data/dryrun2node --out output/virtual-10 \
-  --expect-workers 9 --scheduler dynamic --host 0.0.0.0 --port 5090 \
+  --expect-workers 1 --scheduler dynamic --host 0.0.0.0 --port 5090 \
   --algo lzma --level 6 --chunk-mb 4 &
 
-for i in $(seq 1 9); do
-  docker run -d --name "ziphive-w$i" --hostname "w$i" \
-    -v "$PWD":/app:ro -e PYTHONPATH=/app/src -w /app ziphive-node:min \
-    python3 -m pcomp.worker --master host.docker.internal:5090 --id "w$i" --procs 1
-done
+docker run -d --name ziphive-alif --hostname alif --cpus 0.5 --memory 352m \
+  -v "$PWD":/app:ro -e PYTHONPATH=/app/src -w /app ziphive-node:min \
+  python3 -m pcomp.worker --master host.docker.internal:5090 --id alif --procs 1
 ```
 
 `host.docker.internal` disediakan Colima dan menunjuk ke host macOS (192.168.5.2 pada mesin ini).
 Periksa tiap node selagi container hidup dengan
-`docker exec ziphive-w1 python3 scripts/check_node.py`.
+`docker exec ziphive-alif python3 scripts/check_node.py`, dan periksa kuotanya dengan
+`docker inspect ziphive-alif --format '{{.HostConfig.NanoCpus}} {{.HostConfig.Memory}}'`.
 
-## 1. Inventaris 10 node virtual (isi user)
-Isi tabel ini dari hasil `python scripts/check_node.py` pada setiap node virtual, lalu salin nilainya ke
-`config/nodes.toml` (kolom `IP` ke `host`, `user` ke `user`, `Python` ke `python`). Placeholder
-`<...>` pada `config/nodes.toml` wajib diganti; `launch_workers.py` menolak berjalan selama masih
-ada placeholder.
+## 1. Inventaris 10 node virtual
+Tabel ini diisi dari `config/nodes-virtual.toml` (kuota) dan `python scripts/check_node.py` pada
+tiap container (versi Python). Alamat IP container diambil dari jaringan bridge Docker yang
+bersifat dinamis, sehingga dicatat ulang setiap kali container dijalankan.
 
-| Node | Peran | Hostname | IP | OS | CPU/core | RAM | Python | Check OK |
+| Node | Peran | Hostname | IP bridge | OS | Kuota CPU | Kuota RAM | Python | Check OK |
 |---|---|---|---|---|---|---|---|---|
-| n1 | Master | Zhekas-MacBook-Air.local | 192.168.0.105 | macOS 26.6.2 | Apple M1 / 8 core logis | 8.0 GiB | 3.14.4 | OK (lokal) |
-| n2 | Worker | w1 (container) | 172.17.0.2 | Alpine Linux 3.20 | 6 core logis (Colima) | 3.8 GiB | 3.12.13 | OK |
-| n3 | Worker | w2 (container) | 172.17.0.3 | Alpine Linux 3.20 | 6 core logis (Colima) | 3.8 GiB | 3.12.13 | OK |
-| n4 | Worker | w3 (container) | 172.17.0.4 | Alpine Linux 3.20 | 6 core logis (Colima) | 3.8 GiB | 3.12.13 | OK |
-| n5 | Worker | w4 (container) | 172.17.0.5 | Alpine Linux 3.20 | 6 core logis (Colima) | 3.8 GiB | 3.12.13 | OK |
-| n6 | Worker | w5 (container) | 172.17.0.6 | Alpine Linux 3.20 | 6 core logis (Colima) | 3.8 GiB | 3.12.13 | OK |
-| n7 | Worker | w6 (container) | 172.17.0.7 | Alpine Linux 3.20 | 6 core logis (Colima) | 3.8 GiB | 3.12.13 | OK |
-| n8 | Worker | w7 (container) | 172.17.0.8 | Alpine Linux 3.20 | 6 core logis (Colima) | 3.8 GiB | 3.12.13 | OK |
-| n9 | Worker | w8 (container) | 172.17.0.9 | Alpine Linux 3.20 | 6 core logis (Colima) | 3.8 GiB | 3.12.13 | OK |
-| n10 | Worker | w9 (container) | 172.17.0.10 | Alpine Linux 3.20 | 6 core logis (Colima) | 3.8 GiB | 3.12.13 | OK |
+| shafa | Master | Zhekas-MacBook-Air.local | 192.168.0.105 | macOS 26.6.2 | Apple M1 / 8 core logis | 8,0 GiB | 3.14.4 | OK (lokal) |
+| raden | Worker | raden (container) | 172.17.0.x | Alpine Linux 3.20 | 1,00 core | 480 MB | 3.12.13 | OK |
+| alif | Worker | alif (container) | 172.17.0.x | Alpine Linux 3.20 | 0,75 core | 416 MB | 3.12.13 | OK |
+| rama | Worker | rama (container) | 172.17.0.x | Alpine Linux 3.20 | 0,50 core | 352 MB | 3.12.13 | OK |
+| ristin | Worker | ristin (container) | 172.17.0.x | Alpine Linux 3.20 | 0,75 core | 416 MB | 3.12.13 | OK |
+| ghea | Worker | ghea (container) | 172.17.0.x | Alpine Linux 3.20 | 1,00 core | 480 MB | 3.12.13 | OK |
+| fawwaz | Worker | fawwaz (container) | 172.17.0.x | Alpine Linux 3.20 | 0,50 core | 352 MB | 3.12.13 | OK |
+| zia | Worker | zia (container) | 172.17.0.x | Alpine Linux 3.20 | 0,75 core | 416 MB | 3.12.13 | OK |
+| kenanga | Worker | kenanga (container) | 172.17.0.x | Alpine Linux 3.20 | 0,50 core | 352 MB | 3.12.13 | OK |
+| — | Worker cadangan | — | — | — | — | — | — | — |
 
-Catatan pengisian (per 2026-11-21):
+Catatan pengisian (per 2026-11-24):
 
-1. Baris n1 diisi dari keluaran nyata `python scripts/check_node.py` di mesin Master, yaitu
-   laptop pengembangan (macOS), bukan node lab. Rinciannya: `python 3.14.4`, `psutil 7.2.2`,
-   `pcomp 0.07.0`, `PROTOCOL_VERSION=1`, `8 core logis`, `8.0 GiB`, `CHECK NODE OK` (exit 0).
-   Nilai `core` dan `RAM` juga cocok dengan `sysctl -n hw.logicalcpu` (8) dan
+1. Baris Master diisi dari keluaran nyata `python scripts/check_node.py` di laptop pengembangan
+   (macOS), bukan node lab: `python 3.14.4`, `psutil 7.2.2`, `8 core logis`, `8.0 GiB`,
+   `CHECK NODE OK`. Nilainya cocok dengan `sysctl -n hw.logicalcpu` (8) dan
    `sysctl -n hw.memsize` (8589934592 byte).
-2. Kolom `Check OK` n1 hanya mencakup pemeriksaan lokal. Pemeriksaan `--ping-master` belum
-   dijalankan karena Master belum dijalankan, dan itu tidak mungkin diuji dari node Master sendiri.
-3. IP `192.168.0.105` adalah alamat DHCP yang terbaca dari antarmuka `en0` pada jaringan rumah
-   (gateway `192.168.0.1`) saat pencatatan. Alamat ini dapat berubah dan bukan alamat subnet lab;
-   perbarui sebelum eksperimen dan salin ke `config/nodes.toml`.
-4. Baris n2 sampai n10 diisi 2026-11-22 dari 9 container `ziphive-node:min` (Alpine 3.20) yang
-   dijalankan pada Colima. IP `172.17.0.2` sampai `172.17.0.10` adalah alamat Docker bridge yang
-   bersifat dinamis; catat ulang setiap kali container dijalankan. CPU dan RAM mengikuti batas VM
-   Colima (6 core, 4 GiB), bukan kapasitas penuh laptop.
+2. Sembilan baris Worker memakai image `ziphive-node:min` (Alpine 3.20, Python 3.12.13,
+   psutil 5.9.8). Kuota CPU dan RAM adalah nilai `--cpus` dan `--memory` yang dipasang Docker,
+   bukan kapasitas mesin virtual. Mesin virtual Colima sendiri berukuran 6 core, 4 GiB, dan 30 GiB
+   disk. Batas memori seluruh Worker (3.744 MB) muat di dalamnya, sedangkan jumlah kuota CPU
+   (6,75 core) sengaja melebihi enam inti mesin virtual agar sembilan Worker berbagi inti yang
+   sama, seperti pada kumpulan laptop nyata.
+3. IP `172.17.0.x` adalah alamat bridge Docker yang berubah setiap container dijalankan; kolom ini
+   tidak dipakai untuk konfigurasi apa pun karena Worker selalu menyambung keluar ke Master.
+4. Container melihat kapasitas mesin virtual (6 core, 4 GiB), bukan kuotanya sendiri. Pembatasan
+   berlaku pada pemakaian CPU dan memori, bukan pada angka yang dilaporkan `psutil`.
 
 ## 2. Persiapan tiap node
 1. Python 3.11 atau lebih baru (versi sama di semua node bila memungkinkan).

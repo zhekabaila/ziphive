@@ -10,5 +10,9 @@ repeat = 1
 scheduler = "dynamic"
 expect_workers = 9
 heartbeat_interval = 2.0
-heartbeat_timeout = 6.0
-max_attempts = 3
+# 20 s, bukan 6 s: Master mengirim chunk 4 MiB secara blocking pada thread yang sama dengan
+# pembacaan pesan, sehingga pada Wi-Fi lambat heartbeat Worker tidak terbaca selama pengiriman
+# (ADR-018). Nilai lama 6 s membuat Worker sehat ditandai DEAD dan task gagal.
+heartbeat_timeout = 20.0
+# 5 percobaan memberi ruang satu-dua gangguan jaringan tanpa mengubah hasil menjadi dead-letter.
+max_attempts = 5

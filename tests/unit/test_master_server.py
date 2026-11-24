@@ -372,3 +372,36 @@ def test_finalize_records_failed_tasks_in_manifest(tmp_path: Path) -> None:
     assert metrics["tasks_failed"] == 1
     assert metrics["failed_tasks"][0]["task_id"] == task.task_id
     session.sock.close()
+
+
+def test_bye_dengan_task_berjalan_mengembalikan_task(tmp_path: Path) -> None:
+    """UT-MST-09: BYE saat masih memegang task mengembalikan task ke antrean (ADR-020).
+
+    Tanpa ini, Worker yang keluar sendiri karena batas tunggu socket habis membuat task
+    miliknya hilang dan run menggantung sampai batas waktu Master.
+    """
+    make_dataset(tmp_path, count=2)
+    server = MasterServer(make_config(tmp_path), barrier_timeout=1.0)
+    server.begin()
+    local, remote = socket.socketpair()
+    runner = ServerThread(server, local)
+
+    send_msg(remote, register_header())
+    assert recv_msg(remote).header["accepted"] is True
+    send_msg(remote, make_header("REQUEST", credits=1))
+    task_frame = recv_msg(remote)
+    assert task_frame.header["type"] == "TASK"
+
+    # Worker keluar tanpa mengirim RESULT: meniru batas tunggu socket habis.
+    send_msg(remote, make_header("BYE", worker_id="w1"))
+    runner.join()
+    remote.close()
+
+    assert server.state.table.counts()["PENDING"] == 2
+    assert server.state.table.counts()["ASSIGNED"] == 0
+    events = read_events(server.out_dir / "events.jsonl")
+    dead = [item for item in events if item["event"] == "worker_dead"]
+    assert len(dead) == 1
+    assert dead[0]["reason"] == "keluar dengan task berjalan"
+    assert dead[0]["inflight"] == 1
+    assert any(item["event"] == "task_requeued" for item in events)

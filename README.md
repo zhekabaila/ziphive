@@ -150,15 +150,16 @@ komponen ada di `ARCHITECTURE.md`, alur kejadian di `FLOW.md`, dan format pesan 
    ```
 
 2. Siapkan sembilan Worker sebagai container dari image yang sama, dengan `PYTHONPATH` menunjuk
-   ke kode di dalam container. Contoh satu Worker:
+   ke kode di dalam container. Nama node, kuota CPU, dan kuota memori diambil dari
+   `config/nodes-virtual.toml` (ADR-019). Contoh satu Worker:
 
    ```bash
-   docker run -d --name ziphive-w1 --hostname w1 \
+   docker run -d --name ziphive-alif --hostname alif --cpus 0.5 --memory 352m \
      -v "$PWD":/app:ro -e PYTHONPATH=/app/src -w /app ziphive-node:min \
-     python3 -m pcomp.worker --master host.docker.internal:5050 --id w1 --procs 1
+     python3 -m pcomp.worker --master host.docker.internal:5050 --id alif --procs 1
    ```
 
-3. Tunggu sampai Master mencetak `MASTER OK` dan setiap Worker mencetak `WORKER OK (wN)`.
+3. Tunggu sampai Master mencetak `MASTER OK` dan setiap Worker mencetak `WORKER OK (<nama>)`.
    Verifikasi hasil dengan `python -m pcomp.tools.verify --manifest output/run1/manifest.json`.
 
 Prosedur lengkap, termasuk pemeriksaan `docker ps` dan pengambilan tangkapan layar bukti, ada di

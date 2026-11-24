@@ -7,6 +7,7 @@ menulis berkas kecil, sehingga mudah diuji unit. Dipakai oleh `bootstrap_node.py
 
 from __future__ import annotations
 
+import ipaddress
 import os
 import socket
 import sys
@@ -21,6 +22,16 @@ DEFAULT_WORKER_ID = "w1"
 DEFAULT_PROCS = 1
 DEFAULT_THROTTLE = 0.0
 LOCAL_CONFIG_NAME = "worker.local.toml"
+
+# Rentang alamat yang boleh dipakai Worker di LAN (RFC 1918).
+LAN_NETWORKS = (
+    ipaddress.ip_network("10.0.0.0/8"),
+    ipaddress.ip_network("172.16.0.0/12"),
+    ipaddress.ip_network("192.168.0.0/16"),
+)
+# 100.64.0.0/10 dipakai CGNAT, Tailscale, dan beberapa VPN WireGuard; tidak dapat dijangkau
+# laptop Worker lain di LAN (ADR-018 catatan jaringan).
+CGNAT_NETWORK = ipaddress.ip_network("100.64.0.0/10")
 
 VERSION_HINT = (
     "Pasang Python 3.11 atau lebih baru (python.org). "
@@ -81,19 +92,57 @@ def package_env(root: Path, base: Mapping[str, str] | None = None) -> dict[str, 
     return env
 
 
-def local_ip() -> str:
-    """Perkiraan IP LAN laptop ini; 127.0.0.1 bila tidak ada jaringan."""
+def local_ip(probe: str | None = None, candidates: Sequence[str] | None = None) -> str:
+    """IP LAN laptop ini; antarmuka VPN (CGNAT/Tailscale) dilewati bila ada pilihan lain."""
+    probe_ip = probe if probe is not None else _probe_address()
+    if is_lan_ip(probe_ip):
+        return probe_ip
+    options = list(candidates) if candidates is not None else _hostname_addresses()
+    for address in options:
+        if is_lan_ip(address):
+            return address
+    return probe_ip
+
+
+def is_lan_ip(value: str) -> bool:
+    """True bila `value` alamat IPv4 privat LAN, bukan loopback, link-local, atau CGNAT/VPN."""
+    try:
+        address = ipaddress.ip_address(value)
+    except ValueError:
+        return False
+    if address.version != 4 or address.is_loopback or address.is_link_local:
+        return False
+    if address in CGNAT_NETWORK:
+        return False
+    return any(address in network for network in LAN_NETWORKS)
+
+
+def _probe_address() -> str:
+    """IP sumber menurut rute keluar; "127.0.0.1" bila tidak ada jaringan."""
     probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
         probe.settimeout(0.5)
         # Alamat tujuan tidak dikirimi paket; hanya dipakai untuk memilih rute keluar.
         probe.connect(("8.8.8.8", 80))
-        address = probe.getsockname()[0]
+        return str(probe.getsockname()[0])
     except OSError:
         return "127.0.0.1"
     finally:
         probe.close()
-    return str(address)
+
+
+def _hostname_addresses() -> list[str]:
+    """Seluruh alamat IPv4 yang dikenali nama host, termasuk antarmuka VPN."""
+    try:
+        infos = socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET)
+    except OSError:
+        return []
+    addresses: list[str] = []
+    for info in infos:
+        address = str(info[4][0])
+        if address not in addresses:
+            addresses.append(address)
+    return addresses
 
 
 def master_address(host: str, port: int = DEFAULT_MASTER_PORT) -> str:

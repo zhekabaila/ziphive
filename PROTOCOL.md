@@ -37,7 +37,7 @@ Kode error: `VERSION_MISMATCH`, `DUPLICATE_WORKER`, `SERVER_FULL`, `BAD_FRAME`,
 4. Setelah ACK diterima, Worker mengirim `REQUEST{credits=procs}`. Setiap RESULT selesai, Worker mengirim `REQUEST{credits=1}`.
 5. Master mengirim TASK hanya jika saldo credit Worker > 0, lalu mengurangi saldo.
 6. HEARTBEAT dikirim tiap `heartbeat_interval` (default 2 s), tetap dikirim saat Worker sibuk. Pesan apa pun dari Worker memperbarui `last_seen`.
-7. Worker DEAD bila `now - last_seen > heartbeat_timeout` (default 6 s) atau socket error.
+7. Worker DEAD bila `now - last_seen > heartbeat_timeout` (20 s pada `config/master.toml`, ADR-018) atau socket error. Worker yang keluar dengan `BYE` saat masih memegang task diperlakukan seperti Worker DEAD: task miliknya dikembalikan ke antrean dengan alasan `keluar dengan task berjalan` (ADR-020).
 8. Master mengirim `SHUTDOWN` saat semua task DONE atau FAILED. Worker membalas `BYE` dan keluar.
 9. Penerima mengabaikan field tidak dikenal (kompatibel ke depan dalam versi yang sama). Perubahan format wajib menaikkan `PROTOCOL_VERSION`.
 10. Worker di luar kuota run (`len(sesi aktif) >= --expect-workers`): `ERROR(SERVER_FULL)` lalu tutup, tanpa `REGISTER_ACK`. Aturan ini menjaga konfigurasi E6 dengan jumlah Worker lebih kecil tetap murni ketika laptop lain belum dimatikan.
@@ -48,7 +48,7 @@ Kode error: `VERSION_MISMATCH`, `DUPLICATE_WORKER`, `SERVER_FULL`, `BAD_FRAME`,
 | Nama | Default |
 |---|---|
 | connect Worker | 5 s per percobaan, 10 percobaan, backoff 0.5 s sampai 5 s |
-| socket read | 30 s (heartbeat membuat koneksi tetap hidup) |
-| heartbeat interval | 2 s |
-| heartbeat timeout | 6 s |
+| socket read Worker | 30 s (`socket_timeout` di `config/worker.toml`, dapat ditimpa `--socket-timeout`); harus lebih longgar daripada heartbeat timeout Master karena Master tidak membaca pesan selama mengirim payload (ADR-020) |
+| heartbeat interval | 2 s (Master mengirim pesan heartbeat tiap 0,5 s) |
+| heartbeat timeout | 20 s pada `config/master.toml` (ADR-018); nilai lama 6 s terlalu pendek saat Master mengirim chunk 4 MiB di jaringan lambat |
 | barrier `--expect-workers` | 120 s lalu mulai dengan Worker yang ada atau berhenti (opsi) |

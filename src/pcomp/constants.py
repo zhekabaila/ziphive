@@ -33,6 +33,10 @@ DEFAULT_CONNECT_BACKOFF_MIN = 0.5
 DEFAULT_CONNECT_BACKOFF_MAX = 5.0
 DEFAULT_HEARTBEAT_INTERVAL = 2.0
 DEFAULT_HEARTBEAT_TIMEOUT = 6.0
+# Batas tunggu socket Worker saat menunggu pesan Master. Harus lebih longgar daripada
+# `heartbeat_timeout` Master: selama Master mengirim chunk 4 MiB ia tidak membaca pesan,
+# sehingga Worker yang memakai 6 detik keluar sendiri saat jaringan lambat (ADR-020).
+DEFAULT_WORKER_SOCKET_TIMEOUT = 30.0
 DEFAULT_MAX_ATTEMPTS = 3
 DEFAULT_BARRIER_TIMEOUT = 120.0
 

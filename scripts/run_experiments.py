@@ -22,6 +22,7 @@ import socket
 import subprocess
 import sys
 import time
+import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -30,23 +31,72 @@ from pcomp.metrics.events import EventLog, read_events
 REPO = Path(__file__).resolve().parent.parent
 IMAGE = "ziphive-node:min"
 POLL_SEC = 0.2
+DEFAULT_NODES_CONFIG = REPO / "config" / "nodes-virtual.toml"
+
+
+@dataclass(frozen=True)
+class NodeSpec:
+    """Satu node Worker virtual beserta kuota CPU dan memori yang benar-benar dipasang."""
+
+    nama: str
+    cpus: float
+    memory_mb: int
 
 
 @dataclass(frozen=True)
 class ContainerSpec:
-    """Satu container Worker beserta jeda per task (E4)."""
+    """Satu container Worker beserta jeda per task (E4) dan kuota sumber dayanya."""
 
     name: str
     worker_id: str
     throttle: float
+    cpus: float = 0.0
+    memory_mb: int = 0
 
 
-def container_specs(workers: int, throttle: float = 0.0) -> list[ContainerSpec]:
-    """Satu container per Worker; throttle hanya untuk Worker terakhir (seperti E4 runner)."""
+def load_nodes(path: Path) -> list[NodeSpec]:
+    """Baca `config/nodes-virtual.toml` menjadi daftar node berurutan (ADR-019)."""
+    with path.open("rb") as handle:
+        raw = tomllib.load(handle)
+    nodes: list[NodeSpec] = []
+    for entry in raw.get("node", []):
+        nodes.append(
+            NodeSpec(
+                nama=str(entry["nama"]),
+                cpus=float(entry["cpus"]),
+                memory_mb=int(entry["memory_mb"]),
+            )
+        )
+    if not nodes:
+        raise ValueError(f"{path} tidak memuat satu pun [[node]]")
+    return nodes
+
+
+def container_specs(
+    workers: int, throttle: float = 0.0, nodes: list[NodeSpec] | None = None
+) -> list[ContainerSpec]:
+    """Satu container per Worker; throttle hanya untuk Worker terakhir (seperti E4 runner).
+
+    Nama dan kuota sumber daya diambil berurutan dari `nodes`. Worker pertama pada daftar
+    selalu ikut, sehingga komposisi node untuk tiap jumlah Worker pada E6 tetap sama
+    antar ulangan (penting karena node heterogen).
+    """
+    if nodes is None:
+        nodes = load_nodes(DEFAULT_NODES_CONFIG)
+    if workers > len(nodes):
+        raise ValueError(f"minta {workers} Worker, daftar node hanya {len(nodes)}")
     specs: list[ContainerSpec] = []
-    for index in range(1, workers + 1):
+    for index, node in enumerate(nodes[:workers], start=1):
         slow = throttle if throttle > 0 and index == workers else 0.0
-        specs.append(ContainerSpec(f"ziphive-w{index}", f"w{index}", slow))
+        specs.append(
+            ContainerSpec(
+                name=f"ziphive-{node.nama}",
+                worker_id=node.nama,
+                throttle=slow,
+                cpus=node.cpus,
+                memory_mb=node.memory_mb,
+            )
+        )
     return specs
 
 
@@ -101,6 +151,14 @@ def start_container(spec: ContainerSpec, port: int) -> None:
         "PYTHONPATH=/app/src",
         "-w",
         "/app",
+    ]
+    # Kuota CPU dan memori dipasang nyata agar node heterogen (ADR-019) dapat diperiksa
+    # dengan `docker inspect`, bukan hanya tertulis di laporan.
+    if spec.cpus > 0:
+        command += ["--cpus", f"{spec.cpus:g}"]
+    if spec.memory_mb > 0:
+        command += ["--memory", f"{spec.memory_mb}m"]
+    command += [
         IMAGE,
         "python3",
         "-m",
@@ -261,6 +319,7 @@ def run_experiment(
     timeout: float,
     keep_payload: bool,
     wait_extra: float = 0.0,
+    nodes: list[NodeSpec] | None = None,
 ) -> int:
     """Jalankan satu eksperimen lengkap sambil mengelola container per run."""
     log_path = root / exp / "bench.log"
@@ -286,7 +345,9 @@ def run_experiment(
                 if manage_containers:
                     spec = json.loads((run_dir / "spec.json").read_text(encoding="utf-8"))
                     specs = container_specs(
-                        int(spec.get("workers", 0) or 0), float(spec.get("throttle", 0.0) or 0.0)
+                        int(spec.get("workers", 0) or 0),
+                        float(spec.get("throttle", 0.0) or 0.0),
+                        nodes,
                     )
                     kills = int(spec.get("kill_workers", 0) or 0)
                     try:
@@ -362,12 +423,26 @@ def build_parser() -> argparse.ArgumentParser:
         default=900.0,
         help="detik menunggu Worker terdaftar pada mode external",
     )
+    parser.add_argument(
+        "--nodes-config",
+        default=str(DEFAULT_NODES_CONFIG),
+        help="TOML nama node dan kuota CPU/memori tiap Worker virtual (ADR-019)",
+    )
     return parser
 
 
 def uses_containers(extra: list[str]) -> bool:
     """True bila run memakai container (mode `--lan`)."""
     return "--lan" in extra
+
+
+def manages_containers(worker_mode: str, extra: list[str]) -> bool:
+    """True hanya bila skrip ini yang menyalakan container untuk run tersebut.
+
+    Run lokal (E1, E2) tidak memakai container, sehingga tidak boleh menunggu `master.log`
+    yang hanya ditulis pada run terdistribusi.
+    """
+    return worker_mode == "docker" and uses_containers(extra)
 
 
 def lan_args(args: argparse.Namespace, common: list[str]) -> list[str]:
@@ -380,6 +455,31 @@ def lan_args(args: argparse.Namespace, common: list[str]) -> list[str]:
     if getattr(args, "worker_mode", "docker") == "external":
         extra += ["--port", str(args.port), "--lan-wait", str(args.lan_wait)]
     return extra
+
+
+def e5_attempts(args: argparse.Namespace, common: list[str]) -> list[list[str]]:
+    """Argumen runner untuk setiap skenario E5.
+
+    Pada mode container, skrip ini sendiri sudah mematikan container lewat `docker kill`,
+    jadi Master tidak boleh mengirim pesan KILL lagi. Bila keduanya aktif, jumlah Worker
+    yang mati menjadi dua kali lipat dan skenario tidak lagi sesuai namanya.
+    """
+    base = lan_args(args, common)
+    attempts: list[list[str]] = []
+    for scenario in [item.strip() for item in args.kill_workers.split(",") if item.strip()]:
+        extra = [
+            *base,
+            "--workers",
+            "9",
+            "--kill-workers",
+            scenario,
+            "--kill-fraction",
+            str(args.kill_fraction),
+        ]
+        if manages_containers(args.worker_mode, extra):
+            extra.append("--no-inject-kills")
+        attempts.append(extra)
+    return attempts
 
 
 def experiment_args(
@@ -404,6 +504,9 @@ def main(argv: list[str] | None = None) -> int:
     """Jalankan seluruh eksperimen yang diminta."""
     args = build_parser().parse_args(argv)
     root = Path(args.out_root)
+    nodes = load_nodes(Path(args.nodes_config))
+    ringkas = ", ".join(f"{item.nama} ({item.cpus:g} CPU/{item.memory_mb} MB)" for item in nodes)
+    print(f"Node virtual: {ringkas}", flush=True)
     common = [
         "--reps",
         str(args.reps),
@@ -427,19 +530,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"=== {exp} ===", flush=True)
         attempts: list[list[str]] = []
         if exp == "E5":
-            lan_base = lan_args(args, common)
-            for scenario in [item.strip() for item in args.kill_workers.split(",") if item.strip()]:
-                attempts.append(
-                    [
-                        *lan_base,
-                        "--workers",
-                        "9",
-                        "--kill-workers",
-                        scenario,
-                        "--kill-fraction",
-                        str(args.kill_fraction),
-                    ]
-                )
+            attempts = e5_attempts(args, common)
         else:
             extra, _ = experiment_args(exp, args, common)
             attempts.append(extra)
@@ -449,11 +540,12 @@ def main(argv: list[str] | None = None) -> int:
                 exp,
                 extra,
                 root,
-                manage_containers=args.worker_mode == "docker",
+                manage_containers=manages_containers(args.worker_mode, extra),
                 kill_fraction=args.kill_fraction,
                 timeout=args.timeout,
                 keep_payload=args.keep_payload,
                 wait_extra=args.lan_wait,
+                nodes=nodes,
             )
             if code != 0:
                 print(

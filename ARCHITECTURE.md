@@ -63,7 +63,7 @@ Aturan: `attempts` ditambah saat task dikirim ke Worker, bukan saat dikembalikan
 ## 7. Fault tolerance
 | Kegagalan | Deteksi | Penanganan |
 |---|---|---|
-| Worker crash atau jaringan putus | EOF/error socket, atau tidak ada pesan lebih dari 6 detik | DEAD, task ASSIGNED kembali PENDING, attempts + 1 |
+| Worker crash atau jaringan putus | EOF/error socket, atau tidak ada pesan lebih dari `heartbeat_timeout` (20 detik) | DEAD, task ASSIGNED kembali PENDING, attempts + 1 |
 | Task error di Worker | RESULT `ok=false` | Retry sampai 3 kali, lalu FAILED (dead-letter) |
 | Hasil rusak | sha256 masukan atau ukuran tidak cocok | Dianggap error task, retry |
 | Hasil ganda atau terlambat | Task bukan ASSIGNED ke pengirim | Diabaikan, dicatat |

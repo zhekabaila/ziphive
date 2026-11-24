@@ -153,3 +153,70 @@ versi 2 dan tanda tangan `MasterServer` yang baru.
 ## 12. Commit
 `5b5e26e` `feat(phase-11): support physical 10-node runs with launchers and kill injection`,
 lalu commit catatan ini. Tag `phase-11-done` pada `main`. Versi paket `1.1.0`.
+
+## 13. Tindak lanjut setelah DONE: pengambilan data final 2026-11-25
+
+Bagian ini mencatat pekerjaan setelah fase 11 dinyatakan selesai, yaitu penyesuaian jalur data ke
+sembilan node virtual heterogen (ADR-019), perbaikan dua cacat yang ditemukan saat pengambilan
+data, dan pengambilan ulang data E1 sampai E6 yang dipakai laporan.
+
+### 13.1 Ringkasan hasil
+Seluruh 45 run (E1 3, E2 12, E3 3, E4 6, E5 6, E6 15) berakhir dengan `verify_ok = True` dan
+`python -m pcomp.tools.validate_results results/raw` mencetak `RESULTS VALID`. Dataset final
+`data/bench1024` berukuran 1024 MiB, 8 berkas, seed 20261122, sehingga 257 task per run. E1 dan E2
+diukur di host dengan Colima mati; E3 sampai E6 diukur berurutan dalam satu rangkaian di container
+dengan satu run pemanasan sebelumnya. Kendali kestabilan E3 setelah rangkaian 33,4 detik berbanding
+33,03; 33,22; dan 33,00 detik (< 1 persen). Gate penuh PASS: 282 unit test, 23 integration test,
+coverage 84,59 persen.
+
+Angka utama: E1 81,89 ± 1,30 detik; E2 p = 8 22,28 ± 3,92 detik (efficiency 0,48); E3 33,09 ±
+0,12 detik (speedup 2,59 terhadap sequential satu rangkaian, 2,47 terhadap E1); E4 static 40,28
+detik berbanding dynamic 33,43 detik (17,0 persen lebih pendek); E5 satu Worker mati 31,96 detik
+dan tiga Worker mati 31,29 detik dengan detection latency di bawah 0,3 detik; E6 118,65; 77,47;
+52,09; 38,38; dan 33,50 detik.
+
+### 13.2 Task
+| ID | Deskripsi | Status | Catatan |
+|---|---|---|---|
+| P11-T11 | Node Worker virtual heterogen bernama anggota kelompok | DONE | `config/nodes-virtual.toml`, `load_nodes()`, UT-EXP-07..12 |
+| P11-T12 | E5 mode container hanya memakai `docker kill` | DONE | `e5_attempts()`, `--no-inject-kills`, UT-EXP-13/14 |
+| P11-T13 | Batas tunggu socket Worker 30 detik dan `BYE` mengembalikan task | DONE | ADR-020, UT-MST-09, UT-CFG-03..05 |
+| P11-T14 | Pengambilan data final 45 run | DONE | `logs/run-final-C.sh`, `results/summary.csv` |
+| P11-T15 | Uji kecepatan socket container ke host | DONE | 256 MiB, 513 MB/s, `logs/bw-test.sh` |
+| P11-T16 | Laporan BAB III dan BAB IV dengan angka final | DONE | `scripts/report_content.py`, `docs/ANALYSIS.md` |
+
+### 13.3 Deviasi dari rencana
+1. Dataset 1024 MiB, bukan 2048 MiB seperti rancangan awal, karena ruang disk laptop tersisa di
+   bawah lima gibibyte. Jumlah task 257, bukan 513.
+2. Data terdistribusi diambil dua kali. Pada sesi pertama konfigurasi identik menghasilkan 50,61
+   detik pukul 00.16 dan 31,2 detik pukul 01.03 akibat beban latar sistem, sehingga data jendela
+   itu diarsipkan dan seluruh E3 sampai E6 diukur ulang berurutan.
+3. Laporan menyajikan dua pembanding sequential: E1 81,89 detik (mesin virtual mati) dan run
+   sequential rangkaian 85,77 detik (mesin virtual hidup). Speedup E3 adalah 2,47 dan 2,59.
+4. Skenario E5 sedikit lebih cepat daripada E3 karena total kuota prosesor turun dari 6,75 core
+   menjadi 5,75 atau 4,5 core saat container dimatikan, bukan karena kegagalan mempercepat kerja.
+
+### 13.4 Masalah ditemukan dan solusi
+| Masalah | Penyebab | Solusi |
+|---|---|---|
+| Skenario E5 "1 Worker mati" mematikan 2 Worker | `docker kill` dan pesan `KILL` berjalan bersamaan | Master dijalankan `--no-inject-kills`, UT-EXP-13/14 |
+| Run E6 menggantung karena task hilang | Worker keluar (`MASTER HILANG`) saat Master mengirim chunk, `BYE` membuang task | `socket_timeout` 30 detik dan `drop_worker` saat `BYE` dengan task berjalan |
+| Worker ditandai DEAD padahal sehat pada jaringan lambat | `heartbeat_timeout` 6 detik tidak cukup saat Master mengirim chunk 4 MiB | `heartbeat_timeout` 20 detik, `max_attempts` 5, ADR-018 |
+| E1/E2 menunggu 1800 detik | Skrip menunggu `master.log` yang hanya dibuat pada run container | `manages_containers()` membatasi penantian pada run terdistribusi |
+| `START MASTER` mencetak IP VPN | `local_ip()` memilih antarmuka CGNAT | `is_lan_ip()`, UT-NODE-09..12 |
+
+### 13.5 Keterbatasan dan utang teknis
+1. Kolom `cpu_avg_workers` tidak dapat dipakai karena sampler membaca proses utama Worker,
+   sedangkan kompresi berjalan di `multiprocessing.Pool`; analisis memakai `busy_sec`.
+2. Payload chunk dihapus setelah verifikasi sehingga verifikasi ulang memerlukan run baru.
+3. Eksperimen E7 (pengaruh ukuran chunk) tidak dijalankan.
+4. Master belum direplikasi sehingga tetap menjadi titik kegagalan tunggal.
+
+### 13.6 Catatan serah-terima
+1. Data resmi hanya `results/raw` dengan cap waktu 2026-11-25; folder `results/archive` tidak boleh
+   dipakai untuk laporan.
+2. Untuk mengulang, jalankan `sh logs/run-final-C.sh` (Colima 6 CPU/4 GiB) setelah mengarsipkan
+   `results/raw` lama, lalu `python -m pcomp.tools.validate_results results/raw`.
+3. Placeholder laporan yang masih harus diisi user: kelas, logo kampus, Gambar 3.1/3.2/3.3,
+   daftar isi, dan rujukan pustaka.
+4. Commit bagian ini dicatat pada pesan commit dan `CHANGELOG.md` bagian `[Unreleased]`.

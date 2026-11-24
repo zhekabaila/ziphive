@@ -91,6 +91,53 @@ Perintah yang sama dapat dijalankan langsung tanpa wrapper:
 - Nyalakan laptop dengan sumber listrik. Mode hemat daya macOS/Windows dapat memperlambat Worker
   dan mencemari hasil.
 
+### 4.1 Uji bandwidth sebelum eksperimen (wajib)
+
+Satu run 2048 MiB mengirim sekitar 2 GiB dari Master ke Worker. Ukur kecepatan nyata satu Worker
+ke Master sebelum rangkaian resmi dimulai.
+
+Di laptop Master:
+
+```bash
+.venv/bin/python -m http.server 8000 --directory data/bench
+```
+
+Di laptop Worker (Windows PowerShell):
+
+```powershell
+$f = "$env:TEMP\uji.bin"
+$t = Measure-Command { Invoke-WebRequest http://192.168.43.10:8000/text_00.txt -OutFile $f }
+"{0:N2} MB/s" -f ((Get-Item $f).Length / 1MB / $t.TotalSeconds)
+```
+
+Atau memakai `curl.exe` (bukan alias PowerShell `curl` yang berarti `Invoke-WebRequest`):
+
+```powershell
+curl.exe -o NUL -w "kecepatan: %{speed_download} byte/s" http://192.168.43.10:8000/text_00.txt
+```
+
+Di macOS atau Linux:
+
+```bash
+curl -o /dev/null -w "kecepatan: %{speed_download} byte/s\n" http://192.168.43.10:8000/text_00.txt
+```
+
+Arti hasilnya:
+
+| Hasil per Worker | Tindakan |
+|---|---|
+| < 1 MB/s | Jangan jalankan eksperimen. Pindah ke router 5 GHz atau kabel LAN |
+| 1–2 MB/s | Boleh, tetapi lambat: chunk 4 MiB butuh 2–4 detik per kiriman |
+| > 2 MB/s | Aman untuk 9 Worker |
+
+Master mengirim chunk 4 MiB secara blocking pada thread yang sama dengan pembacaan pesan, sehingga
+`heartbeat_timeout` dinaikkan menjadi 20 detik dan `max_attempts` menjadi 5 (ADR-018, `config/master.toml`).
+Bila log Master tetap menampilkan `heartbeat timeout` berulang, penyebabnya jaringan, bukan nilai
+timeout: perbaiki jaringan, jangan menaikkan timeout lagi.
+
+Windows: matikan **power saving adapter Wi-Fi** (Device Manager, adapter, Power Management),
+tambahkan folder `C:\ziphive` ke pengecualian antivirus, dan jangan memakai VPN saat eksperimen.
+
 ## 5. Menjalankan eksperimen resmi
 
 Seluruh orkestrasi dijalankan **di laptop Master**:
@@ -183,6 +230,8 @@ selesai dan mencetak `MASTER OK`. Untuk mencetak rencana tanpa menjalankan Maste
 
 - [ ] Semua laptop memakai versi paket yang sama (`python -m pcomp --version`).
 - [ ] `check_node.py --ping-master <IP_MASTER> --port 5050` OK di kesembilan laptop.
+- [ ] Uji bandwidth tiap Worker ke Master minimal **1 MB/s** (bagian 4.1); di bawah itu pindah ke
+      router 5 GHz atau kabel.
 - [ ] Dataset 2048 MiB sudah ada di laptop Master (`data/bench`), atau biarkan
       `start_master.py` membuatnya sekali.
 - [ ] Tidak ada aplikasi berat lain (browser puluhan tab, game, sinkronisasi cloud) di semua laptop.
@@ -213,6 +262,8 @@ selesai dan mencetak `MASTER OK`. Untuk mencetak rencana tanpa menjalankan Maste
 | `WORKER DITOLAK VERSION_MISMATCH` | Versi kode berbeda antar laptop | Samakan versi (clone/pull ulang), jalankan `setup-node` lagi |
 | `MASTER GAGAL: hanya N dari 9 Worker terdaftar` | Laptop belum menyala, IP salah, atau hotspot mengisolasi klien | Cek `check_node.py --ping-master`, ganti jaringan, jalankan ulang |
 | Worker tidak menemukan Master | IP Master berubah (hotspot memberi IP baru) | Lihat IP terbaru pada `start_master.py --print-plan`, perbarui `config/worker.local.toml` |
+| Worker `timed out`, Master mencetak IP `100.x.x.x` | IP yang tercetak berasal dari antarmuka VPN (CGNAT), bukan LAN | Pakai IP LAN `en0`/Wi-Fi; versi terbaru `local_ip()` sudah melewati antarmuka VPN |
+| `MASTER FAILED` dengan banyak `heartbeat timeout` | Jaringan lambat: chunk 4 MiB tidak selesai dalam `heartbeat_timeout` | Uji bandwidth (bagian 4.1), pindah ke 5 GHz/kabel; `config/master.toml` sudah memakai 20 detik dan `max_attempts = 5` |
 | Run sangat lambat | Wi-Fi 2,4 GHz, hemat daya, atau isolasi klien | Pindah ke 5 GHz/kabel, matikan hemat daya |
 | `procs Worker harus 1` | `procs` di laptop Worker bukan 1 | `--procs 1` pada launcher Worker |
 | Windows: `python` membuka Microsoft Store | Alias bawaan Windows | Matikan alias di Settings > Apps > App execution aliases, atau pakai `py -3` |

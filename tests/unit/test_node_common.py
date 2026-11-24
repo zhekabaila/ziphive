@@ -105,3 +105,31 @@ def test_package_env_dan_bootstrap_commands(node: ModuleType, tmp_path: Path) ->
     assert commands[1][0] == str(tmp_path / ".venv" / "bin" / "python")
     assert commands[1][1:] == ["-m", "pip", "install", "-e", str(tmp_path)]
     assert node.format_command(["a b", "c"]) == '"a b" c'
+
+
+def test_is_lan_ip(node: ModuleType) -> None:
+    """UT-NODE-09: hanya alamat LAN privat yang dianggap dapat dijangkau Worker."""
+    assert node.is_lan_ip("192.168.100.89") is True
+    assert node.is_lan_ip("10.113.2.99") is True
+    assert node.is_lan_ip("172.20.1.5") is True
+    assert node.is_lan_ip("100.97.174.116") is False  # CGNAT/Tailscale
+    assert node.is_lan_ip("127.0.0.1") is False
+    assert node.is_lan_ip("169.254.10.1") is False
+    assert node.is_lan_ip("8.8.8.8") is False
+    assert node.is_lan_ip("bukan-ip") is False
+
+
+def test_local_ip_melewati_antarmuka_vpn(node: ModuleType) -> None:
+    """UT-NODE-10: IP VPN tidak dicetak sebagai alamat Master bila ada IP LAN."""
+    hasil = node.local_ip(probe="100.97.174.116", candidates=["127.0.0.1", "192.168.100.89"])
+    assert hasil == "192.168.100.89"
+
+
+def test_local_ip_memakai_probe_lan(node: ModuleType) -> None:
+    """UT-NODE-11: probe yang sudah berupa IP LAN dipakai apa adanya."""
+    assert node.local_ip(probe="192.168.1.7", candidates=[]) == "192.168.1.7"
+
+
+def test_local_ip_kembali_ke_probe_tanpa_lan(node: ModuleType) -> None:
+    """UT-NODE-12: tanpa IP LAN, nilai probe tetap dikembalikan agar tidak kosong."""
+    assert node.local_ip(probe="100.97.174.116", candidates=["127.0.0.1"]) == "100.97.174.116"

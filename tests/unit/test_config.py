@@ -38,8 +38,9 @@ def test_master_defaults_from_repo(repo_root: Path) -> None:
     assert config.scheduler == "dynamic"
     assert config.expect_workers == 9
     assert config.heartbeat_interval == 2.0
-    assert config.heartbeat_timeout == 6.0
-    assert config.max_attempts == 3
+    # ADR-018: node fisik memakai 20 s agar pengiriman chunk 4 MiB tidak dianggap Worker mati.
+    assert config.heartbeat_timeout == 20.0
+    assert config.max_attempts == 5
 
 
 def test_worker_defaults_from_repo(repo_root: Path) -> None:
@@ -95,3 +96,28 @@ def test_missing_field_rejected(tmp_path: Path) -> None:
 def test_wrong_type_rejected(repo_root: Path) -> None:
     with pytest.raises(ConfigError):
         load_master_config(repo_root / "config" / "master.toml", overrides={"port": "5050"})
+
+
+def test_worker_socket_timeout_dari_repo(repo_root: Path) -> None:
+    """UT-CFG-03: batas tunggu socket Worker 30 detik, lebih longgar dari heartbeat Master."""
+    config = load_worker_config(repo_root / "config" / "worker.toml")
+    assert config.socket_timeout == 30.0
+    master = load_master_config(repo_root / "config" / "master.toml")
+    assert config.socket_timeout > master.heartbeat_timeout
+
+
+def test_worker_socket_timeout_override_cli(repo_root: Path) -> None:
+    """UT-CFG-04: opsi `--socket-timeout` menimpa nilai TOML."""
+    config = load_worker_config(
+        repo_root / "config" / "worker.toml", overrides={"socket_timeout": 45.0}
+    )
+    assert config.socket_timeout == 45.0
+
+
+def test_worker_socket_timeout_tidak_valid_ditolak(repo_root: Path) -> None:
+    """UT-CFG-05: batas tunggu socket nol atau negatif ditolak."""
+    for value in (0.0, -1.0):
+        with pytest.raises(ConfigError):
+            load_worker_config(
+                repo_root / "config" / "worker.toml", overrides={"socket_timeout": value}
+            )

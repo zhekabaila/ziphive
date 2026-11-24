@@ -3,6 +3,35 @@
 Format mengikuti Keep a Changelog. Versi `0.<NN>.0` = akhir fase NN, versi `1.0.0` = paket akhir.
 Aturan pencatatan: SDLC.md bagian 6.
 
+## [Unreleased]
+### Added
+- `config/nodes-virtual.toml`: daftar sembilan node Worker virtual beserta kuota CPU dan memori (ADR-019).
+- `scripts/run_experiments.py`: `NodeSpec`, `load_nodes()`, dan opsi `--nodes-config`; container Worker dijalankan dengan `--cpus` dan `--memory` sesuai node sehingga kapasitas heterogen benar-benar dipasang dan dapat diperiksa lewat `docker inspect`.
+- `tests/unit/test_run_experiments.py`: UT-EXP-07..12 untuk pemuatan daftar node, penolakan Worker berlebih, argumen kuota, batas memori terhadap kapasitas Colima, dan penentuan kapan skrip mengelola container.
+- `config/worker.toml`: field `socket_timeout = 30.0` sebagai batas tunggu pesan Master (ADR-020).
+- `pcomp.worker.cli`: opsi `--socket-timeout` untuk menimpa batas tunggu socket dari CLI.
+- `tests/unit/test_master_server.py`: UT-MST-09, `BYE` saat masih memegang task mengembalikan task ke antrean.
+- `tests/unit/test_config.py`: UT-CFG-03..05 untuk nilai bawaan, override CLI, dan validasi `socket_timeout`.
+
+### Changed
+- Nama Worker pada mode container berganti dari `w1`..`w9` menjadi nama anggota kelompok (`shafa`, `raden`, `alif`, `rama`, `ristin`, `ghea`, `fawwaz`, `zia`, `kenanga`) dan diambil berurutan untuk setiap jumlah Worker pada E6.
+- `DEPLOYMENT.md` bagian 0 dan 1: mode node virtual heterogen, perintah `colima start --cpu 6 --memory 4 --disk 30`, contoh container dengan kuota, serta tabel inventaris 10 node yang baru.
+- Data node virtual 2026-11-22 dipindahkan ke `results/archive/2026-11-22-node-virtual/` agar tidak tercampur dengan data resmi yang baru.
+- `config/master.toml`: `heartbeat_timeout` 6 menjadi 20 detik dan `max_attempts` 3 menjadi 5 agar pengiriman chunk 4 MiB di jaringan laboratorium tidak menandai Worker sehat sebagai DEAD (ADR-018).
+- `PROTOCOL.md`: tabel timeout mencatat `heartbeat_timeout` 20 detik dan interval heartbeat Master 0,5 detik.
+- `DEPLOYMENT-PHYSICAL.md`: bagian 4.1 uji bandwidth (perintah PowerShell `Invoke-WebRequest`/`curl.exe` dan macOS/Linux), ambang minimal 1 MB/s, serta catatan power saving dan antivirus Windows.
+- `docs/DEMO_SCRIPT-LAB.md`: langkah uji bandwidth sebelum take video dan baris troubleshooting `heartbeat timeout`.
+- `tests/unit/test_config.py`: memverifikasi nilai baru `heartbeat_timeout` dan `max_attempts` pada `config/master.toml`.
+- Data resmi E1 sampai E6 diambil ulang pada 2026-11-25 memakai dataset 1024 MiB (257 task) dalam satu rangkaian berurutan setelah satu run pemanasan. `results/summary.csv`, `results/summary_agg.csv`, grafik `results/figures/`, `docs/ANALYSIS.md`, dan seluruh angka BAB IV laporan diperbarui. Data dari jendela waktu sebelumnya diarsipkan di `results/archive/2026-11-25-jendela-awal/` dan `results/archive/2026-11-25-E5-kill-ganda/` karena tidak boleh dicampur dengan data final.
+
+### Fixed
+- `scripts/run_experiments.py` dan `pcomp.bench.runner`: pada mode container, Worker dimatikan hanya oleh `docker kill`; Master dijalankan dengan `--no-inject-kills` agar tidak mengirim pesan `KILL` lagi. Sebelumnya kedua mekanisme aktif sekaligus sehingga skenario "satu Worker mati" mematikan dua Worker dan "tiga Worker mati" mematikan lima Worker (UT-EXP-13, UT-EXP-14).
+- `pcomp.worker.client`: batas tunggu socket memakai `socket_timeout` 30 detik, bukan lagi 6 detik dari konstanta heartbeat. Batas 6 detik membuat Worker keluar sendiri (`MASTER HILANG`) ketika Master sedang mengirim chunk 4 MiB sehingga dua task hilang pada run E6 dengan enam Worker, dan juga menjadi penyebab `Broken pipe`/`Bad file descriptor` pada percobaan 9 laptop fisik (ADR-020).
+- `pcomp.master.server`: `BYE` yang diterima saat `session.inflight > 0` kini menutup Worker lewat `drop_worker` sehingga task miliknya dikembalikan ke antrean dengan alasan `keluar dengan task berjalan`. Sebelumnya `state.remove()` membuang task tersebut sehingga run menggantung sampai batas waktu 1800 detik (ADR-020).
+- `scripts/run_experiments.py`: run lokal E1/E2 tidak lagi menunggu `master.log` milik run container, sehingga tidak lagi menunggu 1800 detik sebelum menyatakan gagal.
+- `scripts/node_common.py`: `local_ip()` tidak lagi mengembalikan alamat antarmuka VPN (CGNAT `100.64.0.0/10`, Tailscale, atau WireGuard) bila ada alamat LAN; `start_master.py --print-plan` kini mencetak IP LAN yang benar-benar dapat dijangkau laptop Worker. Uji kasus 24 November 2026 mencetak `100.97.174.116` sehingga Worker menunggu sampai `timed out`.
+- `tests/unit/test_node_common.py`: UT-NODE-09..12 untuk `is_lan_ip` dan pemilihan IP LAN.
+
 ## [1.1.0] - 2026-11-22
 ### Added
 - `scripts/node_common.py`: helper lintas platform untuk launcher laptop fisik (path interpreter `.venv` POSIX/Windows, cek versi Python minimum 3.11, IP LAN lokal, pembentukan perintah Master/Worker, berkas ingatan `config/worker.local.toml`, `PYTHONPATH` proyek).

@@ -154,7 +154,9 @@ class WorkerClient:
                 return self._report_rejection(sock, str(ack.header["reason"]))
 
             interval = float(ack.header["heartbeat_interval"])
-            sock.settimeout(constants.DEFAULT_HEARTBEAT_TIMEOUT)
+            # Batas tunggu harus lebih longgar daripada heartbeat_timeout Master; Master
+            # tidak membaca pesan selama mengirim chunk 4 MiB (ADR-020).
+            sock.settimeout(self.config.socket_timeout)
             executor = Executor(
                 self.config.procs,
                 results.put,

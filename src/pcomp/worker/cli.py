@@ -21,6 +21,7 @@ OVERRIDE_KEYS = (
     "fail_after_sec",
     "task_fail_rate",
     "seed",
+    "socket_timeout",
 )
 
 
@@ -52,6 +53,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="peluang task gagal (0.0 sampai 1.0) untuk menguji retry",
     )
     parser.add_argument("--seed", type=int, help="seed kegagalan task deterministik")
+    parser.add_argument(
+        "--socket-timeout",
+        type=float,
+        help="detik batas tunggu pesan Master sebelum Worker menyimpulkan Master hilang",
+    )
     parser.add_argument(
         "--protocol-version",
         type=int,

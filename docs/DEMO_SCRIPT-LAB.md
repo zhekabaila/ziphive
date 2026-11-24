@@ -151,6 +151,20 @@ sumbernya** ("dari 45 run sebelumnya"). Jangan mencampur dua sumber tanpa ketera
 Jalankan **berurutan dari atas ke bawah**, jangan lompat. Setiap tahap menyebut di laptop mana
 perintah diketik. Kalau satu tahap gagal, berhenti dan perbaiki dulu sebelum lanjut.
 
+Run demo di video adalah run **baru yang dijalankan live di depan kamera**, bukan rekaman run lama.
+Rangkaian eksperimen E1–E6 tidak direkam: jalankan lebih dulu (boleh H-1), lalu yang tampil di video
+hanya grafiknya pada adegan 3:45–4:35.
+
+| Kapan | Tahap | Kamera |
+|---|---|---|
+| H-15 menit | Tahap 1–3 (setup, dataset, IP, firewall) | mati |
+| tepat sebelum merekam | Tahap 4 (sembilan Worker dinyalakan, menunggu) | mati, lalu nyalakan |
+| 0:00–1:30 | layar: sembilan jendela Worker + terminal Master | menyala |
+| 1:30–3:45 | Tahap 5–7 (Master dijalankan, run, `MASTER OK`, `verify`) | menyala |
+| setelah selesai | Tahap 8 (Ctrl+C) | boleh mati |
+
+Ringkasan sembilan langkah:
+
 | # | Di mana | Perintah inti | Tanda berhasil |
 |---|---|---|---|
 | 1 | semua | `git clone` + `setup-node` | `SETUP OK`, `ZipHive 1.1.0` |
@@ -226,6 +240,23 @@ sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add ~/ziphive/.venv/bin/p
 sudo /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp ~/ziphive/.venv/bin/python
 ```
 
+Uji bandwidth dari satu laptop Worker (wajib; sekali sebelum take). Di Master:
+
+```bash
+.venv/bin/python -m http.server 8000 --directory data/demo
+```
+
+Di laptop Worker (Windows PowerShell):
+
+```powershell
+$f = "$env:TEMP\uji.bin"
+$t = Measure-Command { Invoke-WebRequest http://192.168.100.89:8000/text_00.txt -OutFile $f }
+"{0:N2} MB/s" -f ((Get-Item $f).Length / 1MB / $t.TotalSeconds)
+```
+
+Harus **≥ 1 MB/s** (aman bila ≥ 2 MB/s). Di bawah 1 MB/s jangan mengambil video: pindah ke router
+5 GHz atau kabel, karena Master mengirim chunk 4 MiB dan jaringan lambat memicu `heartbeat timeout`.
+
 ### Tahap 4 — Sembilan Worker: nyalakan launcher lebih dulu
 
 | OS | Perintah |
@@ -290,12 +321,16 @@ PY
 .venv/bin/python - <<'PY'
 import json
 rows = [json.loads(line) for line in open("output/demo/events.jsonl")]
-inj = [r for r in rows if r["event"] == "worker_exit_injected"]
-dead = [r for r in rows if r["event"] == "worker_dead"]
-if inj and dead:
-    print("deteksi =", round(dead[0]["ts"] - inj[0]["ts"], 2), "detik")
+inj = [r for r in rows if r["event"] == "worker_exit_injected"][0]
+wid = inj["worker_id"]
+# Hanya kematian Worker yang di-KILL, bukan Worker lain yang kebetulan putus lebih dulu.
+dead = [r for r in rows if r["event"] == "worker_dead"
+        and r["worker_id"] == wid and r["ts"] >= inj["ts"]]
+print("worker di-KILL:", wid)
+if dead:
+    print("deteksi =", round(dead[0]["ts"] - inj["ts"], 2), "detik")
 print("task dikembalikan ke antrean =",
-      sum(1 for r in rows if r["event"] == "task_requeued"))
+      sum(1 for r in rows if r["event"] == "task_requeued" and r["ts"] >= inj["ts"]))
 PY
 ```
 
@@ -313,6 +348,7 @@ Master), tangkapan layar sembilan jendela Worker, dan `output/demo/metrics.json`
 | 1 | `WORKER DITOLAK VERSION_MISMATCH` | `git pull` lalu `setup-node` ulang di laptop itu |
 | 3 | `lsof` masih menampilkan Master lama | hentikan Master lama (Ctrl+C atau `kill <pid>`), ulangi Tahap 5 |
 | 4 | Worker gagal menyambung terus | cek IP Master, satu jaringan, dan firewall Master |
+| 5 | log Master penuh `heartbeat timeout` | jaringan lambat; pindah router 5 GHz/kabel, ulangi Tahap 4–5. Jangan menaikkan timeout lagi |
 | 5 | `Mulai memproses ... dengan 8 Worker` | ada laptop telat; hentikan semuanya, ulangi Tahap 4 lalu Tahap 5 |
 | 7 | `VERIFY FAILED` | jangan lanjut; simpan `output/demo` apa adanya dan lapor |
 
