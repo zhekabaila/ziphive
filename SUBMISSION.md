@@ -23,12 +23,26 @@ Aturan: bahasa formal mahasiswa, tanpa simbol khas AI, setiap gambar diberi nomo
 | 2:30-3:30 | Matikan satu Worker, tunjukkan deteksi dan requeue, run tetap selesai |
 | 3:30-4:30 | Ringkasan hasil: speedup dan scalability, `VERIFY OK` |
 | 4:30-5:00 | Penutup |
-Bukti 10 node virtual harus terlihat jelas: daftar 10 container beserta IP dan hostname, serta pernyataan bahwa seluruh node berjalan pada satu laptop (ADR-015).
+Bukti 10 node virtual harus terlihat jelas: daftar 10 container beserta IP dan hostname, serta pernyataan bahwa seluruh node berjalan pada satu laptop dengan kuota CPU dan memori berbeda per node (ADR-019).
 
 ## 4. Checklist akhir
-- [ ] Gate penuh lulus di `main`, tag `v1.0.0`
+- [x] Gate penuh lulus di `main` (2026-11-25, G1-G9 PASS)
+- [x] Data final 45 run di `results/summary.csv`, `validate_results` mencetak `RESULTS VALID`
+- [x] Angka di laporan sama dengan `results/summary.csv` (data 2026-11-25, dataset 1024 MiB)
+- [x] Laporan DOCX dibangun ulang dengan 11 gambar tersemat
 - [ ] Uji clone bersih berhasil
-- [ ] Laporan lengkap, nomor gambar dan tabel konsisten
-- [ ] Angka di laporan sama dengan `results/summary.csv`
+- [ ] Nomor gambar dan tabel diperiksa ulang setelah placeholder diganti
+- [ ] Placeholder laporan diisi user: kelas, logo kampus, Gambar 3.1, Gambar 3.2, Gambar 3.3,
+      daftar isi (F9), dan rujukan pustaka
 - [ ] ZIP terbuat dan isinya diperiksa
 - [ ] Video MP4 maksimal 5 menit
+
+## 5. Placeholder yang masih harus diisi user
+| Letak | Isi yang diperlukan |
+|---|---|
+| Halaman judul | Kelas, logo kampus |
+| Gambar 3.1 | Diagram topologi 10 node virtual (draw.io atau Figma) |
+| Gambar 3.2 | Tangkapan layar `docker ps` beserta IP dan hostname kesepuluh node |
+| Gambar 3.3 | Tangkapan layar terminal Master dan sembilan Worker berjalan |
+| Daftar isi, daftar gambar, daftar tabel | Perbarui medan Word (F9) setelah semua isi selesai |
+| Daftar pustaka | Buku dan situs yang benar-benar dipakai, sesuaikan gaya sitasi |

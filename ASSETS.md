@@ -5,13 +5,13 @@ tanggal akses, ukuran, dan SHA-256 dari data yang benar-benar ada. Nilai yang be
 diverifikasi tetap ditandai `PERLU DIVERIFIKASI USER` atau `PERLU DIISI USER` dan tidak diisi
 dengan tebakan.
 
-Pembaruan terakhir: 2026-11-22 (Fase 10).
+Pembaruan terakhir: 2026-11-25 (data final E1-E6).
 
 ## 1. Dataset
 
 | Aset | Sumber resmi | Keterangan | Tanggal akses | Ukuran | SHA-256 |
 |---|---|---|---|---|---|
-| Dataset sintetis `data/bench` | dibuat `python -m pcomp.tools.make_dataset` | 8 berkas, seed `20261122`, dibuat 2026-11-22T08:34:59+00:00 | 2026-11-22 | 2.147.483.648 byte (2048 MiB) | lihat tabel 1.1 |
+| Dataset sintetis `data/bench1024` | dibuat `python -m pcomp.tools.make_dataset` | 8 berkas, seed `20261122`, dibuat 2026-11-24T09:03:20+00:00 | 2026-11-24 | 1.073.741.824 byte (1024 MiB) | lihat tabel 1.1 |
 | Silesia Corpus | https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia — `PERLU DIVERIFIKASI USER` | 12 berkas, sekitar 211 MB, benchmark kompresi (S. Deorowicz) | TIDAK DIPAKAI | TIDAK ADA DATA | TIDAK ADA DATA |
 | Canterbury Corpus (Large) | https://corpus.canterbury.ac.nz/ — `PERLU DIVERIFIKASI USER` | berkas besar untuk benchmark kompresi | TIDAK DIPAKAI | TIDAK ADA DATA | TIDAK ADA DATA |
 
@@ -21,19 +21,21 @@ diserahkan ke user.
 
 ### 1.1 Berkas dataset sintetis
 
-Sumber nilai: `data/bench/dataset.json` (berkas ini ditulis oleh `make_dataset`). Ukuran setiap
-berkas 268.435.456 byte (256 MiB).
+Sumber nilai: `data/bench1024/dataset.json` (berkas ini ditulis oleh `make_dataset`). Ukuran
+setiap berkas 134.217.728 byte (128 MiB). Dataset 2048 MiB pada rancangan awal tidak dipakai
+karena ruang disk laptop tersisa di bawah lima gibibyte; ukurannya dicatat di `docs/ANALYSIS.md`
+bagian 8 dan pada laporan subbab 4.8.
 
 | Berkas | Jenis | SHA-256 |
 |---|---|---|
-| `text_00.txt` | teks | `5a37dc2673a19f3db172203d03a675b0876cc0771b795ebfca99f125209cc726` |
-| `random_01.bin` | acak | `2239ff7634690f8c7e3710f63983ab0ea203a3eba4c9cbc577b7423b5b826538` |
-| `repeat_02.dat` | berulang | `6607b9d8e9c0d859c7d220d15db3cafeb7363e7d6e210c677b33fb7f9f9a2bc9` |
-| `mixed_03.dat` | campuran | `6ce486ad5251272294ae1d83de73720d0254f35b212755987968e2ac6c88ac90` |
-| `text_04.txt` | teks | `6fe46fe87393262fa8d7ce67bdc9f82d16b0ffba9fef37c5723a07fb6cab9966` |
-| `random_05.bin` | acak | `860d2062b4162198c8ace6a57ec445ca53a9ed34fd640cf31123dffec39e2c06` |
-| `repeat_06.dat` | berulang | `99434702876bd3e817265127e309dbde18d30e35a2d1b53d99dab745b1b8758d` |
-| `mixed_07.dat` | campuran | `6979323e271e249cf41dd1e729f99a8b80a4ba939d757915caca87d0f439ff23` |
+| `text_00.txt` | teks | `974c421c7b2849973ce8af759c85c853c124e89ee794ad7a45abafb0d9a1683a` |
+| `random_01.bin` | acak | `bdc6fb83308027d06e93dd2732ea91f9dcde747bdfcfaa386ecf38a5eeb06f88` |
+| `repeat_02.dat` | berulang | `bbcc35b309046e78c9a5e05941164481cb748cdb0301839f65d4683f9242b12d` |
+| `mixed_03.dat` | campuran | `5f1142f197199906a62cd316fe8cb6f3a718c7ca86a07c2188284a79b158748b` |
+| `text_04.txt` | teks | `fed5fb26bfdcbbb9bb63924f2b619a73cab600efbab2f839145aa0ed1e360b8f` |
+| `random_05.bin` | acak | `625a0494282b11598462b9ccd4916641a10c5959ceb4df53270ff42bb6a5af2f` |
+| `repeat_06.dat` | berulang | `b97244ea508ca02933f16d6bd790dca3f8fa2538443f1720222e124af36cab2d` |
+| `mixed_07.dat` | campuran | `ead44b0e6240f031abab309ae194ee8ab6ab6602d96db03172010dba57cc1e15` |
 
 Dataset tidak ikut repo (`data/` masuk `.gitignore`). Berkas dapat dibuat ulang dengan seed dan
 jumlah berkas yang sama; SHA-256 di atas dapat dipakai untuk memeriksa hasil pembuatan ulang.
@@ -41,17 +43,18 @@ jumlah berkas yang sama; SHA-256 di atas dapat dipakai untuk memeriksa hasil pem
 ## 2. Grafik hasil eksperimen
 
 Berkas di `results/figures/`, dibangun oleh `python -m pcomp.bench.report` (dipanggil harness
-`bench/runner.py`) dari `results/summary.csv`.
+`bench/runner.py`) dari `results/summary.csv`. Nilai di bawah adalah hasil pembangunan ulang dari
+data final 2026-11-25.
 
 | Berkas | Ukuran (byte) | SHA-256 |
 |---|---|---|
-| `cpu_mem.png` | 70.140 | `cae52401b5818eb9f7a4382cdcafd5f9541b07628cd0c23bcd68813f16df3ccc` |
-| `efficiency.png` | 45.610 | `5e79d31c83783d6c5e5e4fe4b1a485af1d48882e24a7793e816d68aaaae9ebfd` |
-| `recovery_timeline.png` | 71.876 | `3ab0d476e19ba56e72ee980c9659da389f7a4dde1776a05cdecd77ab577f4d1d` |
-| `speedup.png` | 48.215 | `649d4024318695095af3c2bf36677f7e7e1e488efee4e75312f77aed5620f977` |
-| `throughput.png` | 43.709 | `590bd7098398237ab5f07112f646183afae666cd861c9fe647c05ecddc03ad20` |
-| `time_vs_workers.png` | 44.736 | `3181c335592dc2dd5748850116653dc5707de8f9f83f96ef114ef65c0087e68e` |
-| `worker_load.png` | 29.328 | `bc2a593d6a5a632edce99a064e1fa2ab8d284ade0d41415146f70c462df4d2d5` |
+| `cpu_mem.png` | 72.293 | `771ab168e42f9a788116910408006ee9ad432c9c12d6c7012f0abf44e369b629` |
+| `efficiency.png` | 43.255 | `347ea0dcb3df5f7138da3e04345735536922fff20a60aecdaf0dd1ea6c5efceb` |
+| `recovery_timeline.png` | 66.701 | `73acc064edef36cb8e56758448390403a3f4b8cc0f65e1edebc1122219fac289` |
+| `speedup.png` | 50.551 | `c58496e0f2e5ea131fb2f7305d53a7a61fdc2565e2f6e5b939cf31501e2ea5e9` |
+| `throughput.png` | 47.037 | `60f13b449ec20a07379ccde8d751ed4cdb8dc4138a7e89cb5cb5e0c43efc1a2d` |
+| `time_vs_workers.png` | 46.652 | `f72a7d6c3492d3094eeba03826f84c2d91ebb2effa615617fe9a3c2ad1ee939b` |
+| `worker_load.png` | 29.690 | `0b8db3e99dcce62140d7c3118d0bc4868ff7b63c54010c225582d3d7f45b8d93` |
 
 ## 3. Tangkapan layar bukti
 

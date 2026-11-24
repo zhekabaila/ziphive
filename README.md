@@ -145,9 +145,12 @@ komponen ada di `ARCHITECTURE.md`, alur kejadian di `FLOW.md`, dan format pesan 
 1. Siapkan Master di host (Python 3.11+, `psutil`). Contoh:
 
    ```bash
-   python -m pcomp.master --input data/bench --out output/run1 \
+   python -m pcomp.master --input data/bench1024 --out output/run1 \
      --expect-workers 9 --scheduler dynamic --host 0.0.0.0 --port 5050
    ```
+
+   `data/bench1024` adalah dataset resmi laporan (1024 MiB, 8 berkas, seed 20261122). Dataset
+   dibuat dengan `make_dataset` seperti pada bagian pemakaian cepat.
 
 2. Siapkan sembilan Worker sebagai container dari image yang sama, dengan `PYTHONPATH` menunjuk
    ke kode di dalam container. Nama node, kuota CPU, dan kuota memori diambil dari

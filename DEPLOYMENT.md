@@ -33,8 +33,14 @@ Menjalankan satu run lengkap (seluruh eksperimen, Worker dikelola skrip):
 
 ```bash
 .venv/bin/python scripts/run_experiments.py \
-  --exps E1,E2,E6,E3,E4,E5 --reps 3 --input data/bench --out-root results/raw
+  --exps E1,E2,E6,E3,E4,E5 --reps 3 --input data/bench1024 --out-root results/raw
 ```
+
+Data resmi 2026-11-25 memakai `data/bench1024` (1024 MiB, 8 berkas, seed 20261122, 257 task)
+karena ruang disk laptop tersisa di bawah lima gibibyte. Ukuran 2048 MiB tetap dapat dipakai bila
+disk mencukupi; jumlah task menjadi 513 dan waktu tiap run kira-kira dua kali lebih panjang.
+Jalankan satu run pemanasan dengan keluaran dibuang sebelum rangkaian agar berkas dataset sudah
+berada di cache sistem berkas.
 
 Satu container secara manual (contoh node `alif`, port 5090, dataset 64 MiB):
 
