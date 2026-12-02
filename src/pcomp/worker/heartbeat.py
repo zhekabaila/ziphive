@@ -14,7 +14,7 @@ from typing import Any
 from pcomp.protocol import MessageType, make_header
 
 SendFn = Callable[[dict[str, Any]], None]
-UsageFn = Callable[[], tuple[float, float]]
+UsageFn = Callable[[], tuple[float, float, float]]
 
 
 class HeartbeatSender:
@@ -56,14 +56,15 @@ class HeartbeatSender:
             self._thread.join(timeout=5.0)
 
     def build_header(self) -> dict[str, Any]:
-        """Header HEARTBEAT sesuai PROTOCOL.md bagian 2."""
-        cpu, mem = self._sampler() if self._sampler is not None else (0.0, 0.0)
+        """Header HEARTBEAT sesuai PROTOCOL.md bagian 2 (termasuk `rss_mb` versi 3)."""
+        cpu, mem, rss = self._sampler() if self._sampler is not None else (0.0, 0.0, 0.0)
         return make_header(
             MessageType.HEARTBEAT,
             ts=self._clock(),
             cpu_percent=float(cpu),
             mem_percent=float(mem),
             inflight=self._inflight(),
+            rss_mb=float(rss),
         )
 
     def _loop(self) -> None:

@@ -10,14 +10,15 @@ import socket
 import sys
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import Any
 
 from pcomp import constants
 from pcomp.compressor import TaskResult
 from pcomp.config import WorkerConfig
 from pcomp.metrics.system import ProcessSampler
-from pcomp.net import close_quietly, connect_with_retry, recv_msg, send_msg
+from pcomp.net import close_quietly, connect_with_retry, recv_msg, send_msg, tune_socket
+from pcomp.nodeinfo import collect_node_info
 from pcomp.protocol import MessageType, ProtocolError, make_header, validate_message
 from pcomp.tasks import Task
 from pcomp.worker.executor import Executor
@@ -43,19 +44,31 @@ def parse_master_address(value: str) -> tuple[str, int]:
 def build_register_header(
     worker_id: str,
     *,
-    hostname: str,
-    cores: int,
+    hostname: str | None = None,
+    cores: int = 0,
     procs: int,
     version: int = constants.PROTOCOL_VERSION,
+    info: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Header REGISTER sesuai PROTOCOL.md bagian 2; `v` dan `version` bernilai sama."""
+    """Header REGISTER sesuai PROTOCOL.md bagian 2; `v` dan `version` bernilai sama.
+
+    Spesifikasi mesin diisi `collect_node_info`; `info` dapat menimpanya pada test.
+    """
+    meta: dict[str, Any] = collect_node_info(hostname)
+    if info is not None:
+        meta.update(info)
     header = make_header(
         MessageType.REGISTER,
         worker_id=worker_id,
-        hostname=hostname,
-        cores=cores,
+        hostname=hostname or str(meta["hostname"]),
+        cores=int(cores) if cores > 0 else int(meta["cores"]),
         procs=procs,
         version=version,
+        cpu_logical=int(meta["cpu_logical"]),
+        cpu_model=str(meta["cpu_model"]),
+        ram_total_mb=int(meta["ram_total_mb"]),
+        os=str(meta["os"]),
+        python=str(meta["python"]),
     )
     header["v"] = version
     return header
@@ -96,6 +109,8 @@ class WorkerClient:
         self._inflight_lock = threading.Lock()
         self._stop = threading.Event()
         self._completed = 0
+        # Alasan keluar terakhir, dipakai CLI dan log agar penyebab tidak hilang.
+        self.exit_reason = ""
 
     # -- bantu -----------------------------------------------------------
     def send_frame(self, header: dict[str, Any], payload: bytes = b"") -> None:
@@ -110,6 +125,22 @@ class WorkerClient:
         with self._inflight_lock:
             return len(self._inflight)
 
+    def send_heartbeat(self, header: dict[str, Any]) -> None:
+        """Kirim HEARTBEAT tanpa menunggu; lewati bila lock kirim sedang dipakai.
+
+        Heartbeat boleh hilang satu-dua kali, data hasil tidak boleh tertahan di belakang
+        kiriman 4 MiB (ADR-021). Master tetap melihat Worker hidup dari pesan lain.
+        """
+        sock = self._sock
+        if sock is None:
+            raise ConnectionError("socket Worker belum terhubung")
+        if not self._send_lock.acquire(blocking=False):
+            return
+        try:
+            send_msg(sock, header)
+        finally:
+            self._send_lock.release()
+
     # -- utama -----------------------------------------------------------
     def run(self) -> int:
         """Jalankan Worker sampai SHUTDOWN, ERROR, atau koneksi putus."""
@@ -120,6 +151,7 @@ class WorkerClient:
             print(f"WORKER GAGAL: {exc}", file=sys.stderr)
             return constants.EXIT_ERROR
         sock = self._sock
+        tune_socket(sock)
         sock.settimeout(constants.DEFAULT_SOCKET_TIMEOUT)
 
         results: queue.Queue[TaskResult] = queue.Queue()
@@ -132,7 +164,6 @@ class WorkerClient:
                 build_register_header(
                     self.config.worker_id,
                     hostname=self.hostname,
-                    cores=1,
                     procs=self.config.procs,
                     version=self.protocol_version,
                 )
@@ -154,8 +185,8 @@ class WorkerClient:
                 return self._report_rejection(sock, str(ack.header["reason"]))
 
             interval = float(ack.header["heartbeat_interval"])
-            # Batas tunggu harus lebih longgar daripada heartbeat_timeout Master; Master
-            # tidak membaca pesan selama mengirim chunk 4 MiB (ADR-020).
+            # Master kini punya thread pengirim sendiri sehingga selalu membaca pesan;
+            # batas ini hanya perlu menahan jeda jaringan biasa (ADR-021).
             sock.settimeout(self.config.socket_timeout)
             executor = Executor(
                 self.config.procs,
@@ -165,10 +196,10 @@ class WorkerClient:
                 seed=self.config.seed,
             )
             heartbeat = HeartbeatSender(
-                self.send_frame,
+                self.send_heartbeat,
                 interval=interval,
                 inflight=self.inflight_count,
-                sampler=ProcessSampler().usage,
+                sampler=ProcessSampler().snapshot,
                 clock=self.clock,
             )
             heartbeat.start()
@@ -183,19 +214,20 @@ class WorkerClient:
             self.send_frame(make_header(MessageType.REQUEST, credits=self.config.procs))
             code = self._receive_loop(sock, executor)
         except ProtocolError as exc:
-            print(f"WORKER: protokol tidak valid: {exc}", file=sys.stderr)
+            self.exit_reason = f"protokol tidak valid: {exc}"
+            print(f"WORKER: {self.exit_reason}", file=sys.stderr)
             code = constants.EXIT_ERROR
         except TimeoutError:
-            print(
-                "WORKER: MASTER HILANG (tidak ada pesan dari Master)",
-                file=sys.stderr,
-            )
+            self.exit_reason = "MASTER HILANG (tidak ada pesan dari Master)"
+            print(f"WORKER: {self.exit_reason}", file=sys.stderr)
             code = constants.EXIT_ERROR
         except ConnectionError as exc:
-            print(f"WORKER: MASTER HILANG (koneksi terputus: {exc})", file=sys.stderr)
+            self.exit_reason = f"MASTER HILANG (koneksi terputus: {exc})"
+            print(f"WORKER: {self.exit_reason}", file=sys.stderr)
             code = constants.EXIT_ERROR
         except OSError as exc:
-            print(f"WORKER: koneksi terputus: {exc}", file=sys.stderr)
+            self.exit_reason = f"koneksi terputus: {exc}"
+            print(f"WORKER: {self.exit_reason}", file=sys.stderr)
             code = constants.EXIT_ERROR
         finally:
             self._stop.set()
@@ -209,6 +241,16 @@ class WorkerClient:
                 sender.join(timeout=5.0)
             close_quietly(sock)
             self._sock = None
+            # Alasan keluar selalu tercatat di log Worker, bukan hanya di layar.
+            if code == constants.EXIT_OK:
+                logger.info("Worker %s selesai: %s", self.config.worker_id, "SHUTDOWN")
+            else:
+                logger.warning(
+                    "Worker %s keluar (kode %s): %s",
+                    self.config.worker_id,
+                    code,
+                    self.exit_reason or "tanpa alasan",
+                )
         return code
 
     def _report_rejection(self, sock: socket.socket, reason: str) -> int:
@@ -296,7 +338,16 @@ class WorkerClient:
             if task is None:
                 continue
             try:
+                started = time.monotonic()
                 self.send_frame(build_result_header(task, result), result.data or b"")
+                elapsed = time.monotonic() - started
+                if elapsed >= constants.SLOW_SEND_WARN_SEC:
+                    logger.warning(
+                        "kirim RESULT task %s lambat: %.1f dtk (%d byte)",
+                        task.task_id,
+                        elapsed,
+                        len(result.data or b""),
+                    )
                 self.send_frame(make_header(MessageType.REQUEST, credits=1))
             except (ConnectionError, OSError):
                 self._stop.set()

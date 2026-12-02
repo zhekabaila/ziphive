@@ -112,7 +112,9 @@ def test_maybe_inject_kills_mengirim_kill(tmp_path: Path) -> None:
     left, right = socket.socketpair()
     right.settimeout(5.0)
     try:
-        server.state.register(session("w1", left))
+        sess = session("w1", left)
+        server.state.register(sess)
+        server._start_sender(sess)
         task = server.state.table.take_next("w1", time.time())
         assert task is not None
         server.state.table.mark_done(task.task_id, sha256="x", comp_size=1, now=time.time())

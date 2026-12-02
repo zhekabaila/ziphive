@@ -34,6 +34,8 @@ class Task:
     comp_size: int | None = None
     done_at: float | None = None
     fail_reason: str | None = None
+    # Lama percobaan terakhir sebelum task dikembalikan ke antrean (ADR-021).
+    last_elapsed: float | None = None
 
 
 class TaskTable:
@@ -117,6 +119,9 @@ class TaskTable:
 
     def _requeue_locked(self, task: Task, now: float, max_attempts: int, reason: str) -> bool:
         """Kembalikan task ke PENDING atau FAILED; pemanggil wajib memegang lock."""
+        # Selisih ini dicatat agar log bisa membedakan task yang gagal cepat (hasil tidak
+        # valid) dari task yang menggantung lama (Worker mati di tengah pengiriman).
+        task.last_elapsed = None if task.assigned_at is None else max(0.0, now - task.assigned_at)
         if task.attempts >= max_attempts:
             task.state = TaskState.FAILED
             task.done_at = now

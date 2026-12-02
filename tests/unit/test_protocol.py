@@ -175,3 +175,42 @@ def test_kill_header_requires_worker_and_reason() -> None:
         validate_message({"type": "KILL", "v": constants.PROTOCOL_VERSION, "worker_id": "w3"})
     with pytest.raises(BadFrameError):
         validate_message({"type": "KILL", "v": constants.PROTOCOL_VERSION, "reason": "x"})
+
+
+def test_register_v3_wajib_spesifikasi_mesin() -> None:
+    """UT-PRO-08: REGISTER versi 3 wajib memuat spesifikasi mesin (ADR-021)."""
+    base = {
+        "type": "REGISTER",
+        "v": constants.PROTOCOL_VERSION,
+        "worker_id": "w1",
+        "hostname": "uji",
+        "cores": 4,
+        "procs": 1,
+        "version": 3,
+        "cpu_logical": 8,
+        "cpu_model": "uji-cpu",
+        "ram_total_mb": 8192,
+        "os": "Darwin 25.0",
+        "python": "3.12.0",
+    }
+    assert validate_message(base) is MessageType.REGISTER
+    for field in ("cpu_logical", "cpu_model", "ram_total_mb", "os", "python"):
+        partial = {key: value for key, value in base.items() if key != field}
+        with pytest.raises(BadFrameError):
+            validate_message(partial)
+
+
+def test_heartbeat_rss_mb_opsional_tetapi_divalidasi() -> None:
+    """UT-PRO-09: `rss_mb` boleh tidak ada, tetapi bila ada wajib berupa angka."""
+    without = {
+        "type": "HEARTBEAT",
+        "v": constants.PROTOCOL_VERSION,
+        "ts": 1.0,
+        "cpu_percent": 1.0,
+        "mem_percent": 2.0,
+        "inflight": 0,
+    }
+    assert validate_message(without) is MessageType.HEARTBEAT
+    assert validate_message({**without, "rss_mb": 12.5}) is MessageType.HEARTBEAT
+    with pytest.raises(BadFrameError):
+        validate_message({**without, "rss_mb": "banyak"})

@@ -80,6 +80,25 @@ class Executor:
             run_task,
             (task, data, algo, level, self.throttle, self.task_fail_rate, self.seed),
             callback=self._on_result,
+            error_callback=lambda exc: self._on_error(task.task_id, exc),
+        )
+
+    def _on_error(self, task_id: int, exc: BaseException) -> None:
+        """Ubah kegagalan proses anak menjadi TaskResult gagal agar task diulang.
+
+        Tanpa `error_callback`, exception di proses pool hilang dan task tidak pernah
+        menghasilkan RESULT sehingga Master menunggu sampai timeout.
+        """
+        self._on_result(
+            TaskResult(
+                task_id=task_id,
+                ok=False,
+                sha256="",
+                comp_size=0,
+                data=None,
+                error=f"{type(exc).__name__}: {exc}",
+                compute_sec=0.0,
+            )
         )
 
     def close(self) -> None:

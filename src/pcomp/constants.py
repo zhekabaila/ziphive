@@ -9,7 +9,7 @@ PACKAGE_NAME = "pcomp"
 __version__ = "1.1.0"
 
 # Versi format pesan; naikkan bila format berubah (PROTOCOL.md).
-PROTOCOL_VERSION = 2
+PROTOCOL_VERSION = 3
 
 # Lokasi default konfigurasi; dapat ditimpa lewat argumen CLI.
 DEFAULT_GROUP_CONFIG = Path("config") / "group.toml"
@@ -32,13 +32,25 @@ DEFAULT_CONNECT_ATTEMPTS = 10
 DEFAULT_CONNECT_BACKOFF_MIN = 0.5
 DEFAULT_CONNECT_BACKOFF_MAX = 5.0
 DEFAULT_HEARTBEAT_INTERVAL = 2.0
-DEFAULT_HEARTBEAT_TIMEOUT = 6.0
-# Batas tunggu socket Worker saat menunggu pesan Master. Harus lebih longgar daripada
-# `heartbeat_timeout` Master: selama Master mengirim chunk 4 MiB ia tidak membaca pesan,
-# sehingga Worker yang memakai 6 detik keluar sendiri saat jaringan lambat (ADR-020).
+# Batas Master menilai Worker mati. Harus lebih longgar daripada batas satu pengiriman
+# (DEFAULT_SOCKET_TIMEOUT) karena satu kiriman 4 MiB yang tersumbat bukan berarti Worker
+# mati (ADR-021). Nilai 60 detik = 2 x 30 detik.
+DEFAULT_HEARTBEAT_TIMEOUT = 60.0
+# Batas tunggu socket Worker saat menunggu pesan Master. Dengan thread pengirim terpisah
+# di Master (ADR-021), Master selalu membaca pesan walau sedang mengirim data, sehingga
+# batas ini tidak lagi perlu lebih longgar daripada heartbeat_timeout Master.
 DEFAULT_WORKER_SOCKET_TIMEOUT = 30.0
 DEFAULT_MAX_ATTEMPTS = 3
 DEFAULT_BARRIER_TIMEOUT = 120.0
+
+# Monitoring dan instrumentasi (ADR-021).
+# Jumlah pengiriman TASK besar yang boleh berjalan serentak agar sembilan kiriman 4 MiB
+# tidak berebut bandwidth sekaligus.
+DEFAULT_MAX_CONCURRENT_SENDS = 4
+# Satu pengiriman yang lebih lambat dari ini dicatat sebagai peringatan.
+SLOW_SEND_WARN_SEC = 2.0
+# Interval baris status hidup Master saat run berjalan.
+PROGRESS_INTERVAL_SEC = 1.0
 
 # Default kompresi dan task decomposition (PLAN.md bagian Default dan asumsi).
 MIB = 1024 * 1024

@@ -82,3 +82,15 @@ def close_quietly(sock: socket.socket) -> None:
     """Tutup socket tanpa melempar error."""
     with contextlib.suppress(OSError):
         sock.close()
+
+
+def tune_socket(sock: socket.socket) -> None:
+    """Aktifkan TCP_NODELAY dan SO_KEEPALIVE pada socket terhubung (ADR-021).
+
+    Nagle menahan frame heartbeat kecil sehingga deteksi hidup tidak deterministik;
+    SO_KEEPALIVE membuat koneksi yang mati setengah jalan akhirnya ditutup sistem.
+    """
+    with contextlib.suppress(OSError):
+        sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+    with contextlib.suppress(OSError):
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)

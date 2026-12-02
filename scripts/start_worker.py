@@ -44,6 +44,8 @@ from pcomp import constants  # noqa: E402
 EXIT_OK = 0
 EXIT_FAIL = 1
 DEFAULT_RETRY_DELAY = 5.0
+# Batas atas backoff saat Worker gagal berulang kali (mis. Master belum menyala).
+RETRY_DELAY_MAX = 60.0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -109,11 +111,15 @@ def ask_missing(master: str, worker_id: str, *, no_prompt: bool) -> tuple[str, s
 def stream(command: Sequence[str], root: Path, log_path: Path) -> int:
     """Jalankan Worker sambil menampilkan dan menyimpan keluarannya."""
     log_path.parent.mkdir(parents=True, exist_ok=True)
+    env = package_env(root)
+    # Berkas ini sudah berisi seluruh stdout Worker; handler file milik Worker dimatikan
+    # agar setiap baris tidak tercatat dua kali (ADR-021).
+    env["PCOMP_LOG_SUPPRESS_FILE"] = "1"
     with log_path.open("a", encoding="utf-8") as log:
         process = subprocess.Popen(
             list(command),
             cwd=root,
-            env=package_env(root),
+            env=env,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
@@ -164,25 +170,34 @@ def main(argv: list[str] | None = None) -> int:
     print("Tekan Ctrl+C untuk berhenti.")
 
     stop = False
+    failures = 0
     try:
         while not stop:
             code = stream(command, root, log_path)
             if args.once:
                 return code
             if code == constants.EXIT_KILLED:
+                failures = 0
                 print(
                     "Worker dihentikan Master lewat KILL (skenario E5). Menunggu run "
                     "berikutnya; Master akan menolak pendaftaran sampai run ini selesai.",
                     flush=True,
                 )
             elif code == constants.EXIT_OK:
+                failures = 0
                 print("Run selesai (SHUTDOWN). Menunggu run berikutnya...", flush=True)
             else:
+                # Backoff eksponensial: kegagalan berulang (mis. Master belum menyala)
+                # tidak boleh menjadi badai rejoin (ADR-021).
+                failures += 1
+                delay = min(args.retry_delay * (2 ** (failures - 1)), RETRY_DELAY_MAX)
                 print(
-                    f"Worker berhenti dengan kode {code}; mencoba lagi dalam "
-                    f"{args.retry_delay:.0f} detik.",
+                    f"Worker berhenti dengan kode {code}; percobaan ke-{failures}, "
+                    f"mencoba lagi dalam {delay:.0f} detik.",
                     flush=True,
                 )
+                time.sleep(delay)
+                continue
             time.sleep(args.retry_delay)
     except KeyboardInterrupt:
         stop = True

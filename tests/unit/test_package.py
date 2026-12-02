@@ -28,8 +28,12 @@ def test_project_constants() -> None:
     assert constants.PACKAGE_NAME == "pcomp"
 
 
-def test_protocol_version_matches_protocol_doc() -> None:
-    assert constants.PROTOCOL_VERSION == 2
+def test_protocol_version_matches_protocol_doc(repo_root: Path) -> None:
+    """PROTOCOL.md dan constants menyebut versi protokol yang sama."""
+    text = (repo_root / "PROTOCOL.md").read_text(encoding="utf-8")
+    match = re.search(r"PROTOCOL_VERSION\s*=\s*(\d+)", text)
+    assert match is not None
+    assert int(match.group(1)) == constants.PROTOCOL_VERSION
 
 
 def test_pyproject_version_matches_constants(repo_root: Path) -> None:

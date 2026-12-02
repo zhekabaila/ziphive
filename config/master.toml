@@ -9,10 +9,16 @@ chunk_mb = 4
 repeat = 1
 scheduler = "dynamic"
 expect_workers = 9
+# 0 berarti harus menunggu seluruh `expect_workers`. Isi angka lebih kecil bila run boleh
+# dimulai sebelum semua laptop siap; Master mencetak hitung mundur barrier (ADR-021).
+min_workers = 0
 heartbeat_interval = 2.0
-# 20 s, bukan 6 s: Master mengirim chunk 4 MiB secara blocking pada thread yang sama dengan
-# pembacaan pesan, sehingga pada Wi-Fi lambat heartbeat Worker tidak terbaca selama pengiriman
-# (ADR-018). Nilai lama 6 s membuat Worker sehat ditandai DEAD dan task gagal.
-heartbeat_timeout = 20.0
+# 60 s = 2 x batas satu pengiriman (socket_timeout 30 s). Sejak Master memakai thread
+# pengirim terpisah, pembacaan pesan tidak lagi terhalang kiriman 4 MiB, sehingga batas ini
+# hanya menangkap Worker yang benar-benar diam (ADR-021).
+heartbeat_timeout = 60.0
 # 5 percobaan memberi ruang satu-dua gangguan jaringan tanpa mengubah hasil menjadi dead-letter.
 max_attempts = 5
+# Batasi kiriman TASK besar yang berjalan serentak agar sembilan chunk 4 MiB tidak berebut
+# bandwidth hotspot sekaligus (ADR-021).
+max_concurrent_sends = 4

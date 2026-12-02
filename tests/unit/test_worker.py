@@ -72,6 +72,31 @@ def test_build_register_header_is_valid() -> None:
     assert header["procs"] == 2
     assert header["version"] == constants.PROTOCOL_VERSION
     assert header["v"] == constants.PROTOCOL_VERSION
+    # ADR-021: spesifikasi mesin ikut dikirim agar Master dapat menampilkan tabel node.
+    assert header["hostname"] == "uji"
+    assert header["cores"] == 4
+    assert header["cpu_logical"] >= 1
+    assert header["ram_total_mb"] >= 0
+    assert header["python"]
+    assert header["os"]
+
+
+def test_heartbeat_dilewati_saat_lock_kirim_dipakai() -> None:
+    """UT-WRK-14: heartbeat tidak menunggu lock kirim; ia dilewati (ADR-021)."""
+    worker = WorkerClient(make_worker_config())
+    local, remote = socket.socketpair()
+    try:
+        worker._sock = local
+        worker._send_lock.acquire()
+        worker.send_heartbeat(make_header(MessageType.HEARTBEAT, ts=0.0))
+        worker._send_lock.release()
+        # Tidak ada frame yang tertahan: heartbeat hanya dilewati, bukan diantrekan.
+        remote.settimeout(0.2)
+        with pytest.raises(TimeoutError):
+            recv_msg(remote)
+    finally:
+        local.close()
+        remote.close()
 
 
 def test_build_result_header_for_ok_and_error() -> None:

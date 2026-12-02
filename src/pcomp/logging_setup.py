@@ -13,8 +13,13 @@ def setup_logging(
     level: int | str = logging.INFO,
     log_file: Path | None = None,
     logger_name: str = "pcomp",
+    prefix: str = "",
 ) -> logging.Logger:
-    """Siapkan logger dengan handler stream dan opsional file; aman dipanggil berulang."""
+    """Siapkan logger dengan handler stream dan opsional file; aman dipanggil berulang.
+
+    `prefix` menyisipkan identitas (mis. `[shafa]`) pada setiap baris log sehingga berkas
+    log beberapa Worker dapat dibedakan saat dikumpulkan (ADR-021).
+    """
     logger = logging.getLogger(logger_name)
     logger.setLevel(level)
     logger.propagate = False
@@ -24,7 +29,12 @@ def setup_logging(
             logger.removeHandler(handler)
             handler.close()
 
-    formatter = logging.Formatter(DEFAULT_FORMAT)
+    format_text = (
+        DEFAULT_FORMAT
+        if not prefix
+        else f"%(asctime)s %(levelname)s {prefix} %(name)s: %(message)s"
+    )
+    formatter = logging.Formatter(format_text)
     stream_handler = logging.StreamHandler()
     stream_handler.setFormatter(formatter)
     setattr(stream_handler, _HANDLER_FLAG, True)

@@ -7,6 +7,7 @@ fail_after_tasks = 0
 fail_after_sec = 0
 task_fail_rate = 0.0
 seed = 0
-# Batas tunggu pesan Master. Nilai lama (6 detik, dipakai langsung dari konstanta) membuat
-# Worker keluar sendiri ketika Master sedang mengirim chunk 4 MiB di jaringan lambat (ADR-020).
+# Batas tunggu pesan Master. Sejak Master memakai thread pengirim terpisah (ADR-021), ia
+# selalu membaca pesan walau sedang mengirim chunk, sehingga batas ini hanya menahan jeda
+# jaringan biasa dan tidak perlu lebih longgar daripada heartbeat_timeout Master.
 socket_timeout = 30.0

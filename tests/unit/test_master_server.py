@@ -16,9 +16,20 @@ from pcomp.config import MasterConfig
 from pcomp.manifest import read_manifest
 from pcomp.master.server import MasterServer, WorkerSession, is_valid_result
 from pcomp.metrics.events import read_events
+from pcomp.metrics.system import read_system_csv
 from pcomp.net import recv_msg, send_msg
 from pcomp.protocol import make_header
 from pcomp.tasks import Task
+
+
+class FakeClock:
+    """Jam palsu yang dapat digeser tanpa menunggu waktu nyata."""
+
+    def __init__(self, now: float = 0.0) -> None:
+        self.now = now
+
+    def __call__(self) -> float:
+        return self.now
 
 
 def make_config(tmp_path: Path, **overrides: object) -> MasterConfig:
@@ -63,7 +74,17 @@ class ServerThread:
 
 def register_header(worker_id: str = "w1", version: int = constants.PROTOCOL_VERSION) -> dict:
     header = make_header(
-        "REGISTER", worker_id=worker_id, hostname="uji", cores=2, procs=2, version=version
+        "REGISTER",
+        worker_id=worker_id,
+        hostname="uji",
+        cores=2,
+        procs=2,
+        cpu_logical=4,
+        cpu_model="uji-cpu",
+        ram_total_mb=8192,
+        os="uji-os",
+        python="3.11.0",
+        version=version,
     )
     header["v"] = version
     return header
@@ -405,3 +426,103 @@ def test_bye_dengan_task_berjalan_mengembalikan_task(tmp_path: Path) -> None:
     assert dead[0]["reason"] == "keluar dengan task berjalan"
     assert dead[0]["inflight"] == 1
     assert any(item["event"] == "task_requeued" for item in events)
+
+
+def test_heartbeat_mencatat_rss_dan_alamat_peer(tmp_path: Path) -> None:
+    """UT-MST-11: heartbeat menulis `rss_mb` dan Master menyimpan alamat peer (ADR-021)."""
+    make_dataset(tmp_path, count=1)
+    server = MasterServer(make_config(tmp_path), barrier_timeout=1.0)
+    server.begin()
+    local, remote = socket.socketpair()
+    thread = threading.Thread(
+        target=server.serve_connection,
+        args=(local, ("10.0.0.7", 5555)),
+        daemon=True,
+    )
+    thread.start()
+
+    send_msg(remote, register_header())
+    assert recv_msg(remote).header["accepted"] is True
+    session = server.state.sessions()[0]
+    assert session.addr == "10.0.0.7:5555"
+    assert session.os_name == "uji-os"
+    assert session.ram_total_mb == 8192
+
+    send_msg(
+        remote,
+        make_header(
+            "HEARTBEAT", ts=1.0, cpu_percent=10.0, mem_percent=20.0, inflight=0, rss_mb=42.5
+        ),
+    )
+    assert recv_msg(remote).header["type"] == "HEARTBEAT_ACK"
+    samples = [
+        item for item in read_system_csv(server.out_dir / "system.csv") if item.role == "worker"
+    ]
+    assert samples and samples[-1].rss_mb == 42.5
+
+    send_msg(remote, make_header("BYE", worker_id="w1"))
+    thread.join(10)
+    remote.close()
+
+
+def test_worker_dead_membawa_bukti_galat(tmp_path: Path) -> None:
+    """UT-MST-12: `worker_dead` menyimpan errno, tipe exception, peer, dan sisa credit."""
+    make_dataset(tmp_path, count=1)
+    server = MasterServer(make_config(tmp_path), barrier_timeout=1.0)
+    session = make_session()
+    server.state.register(session)
+
+    server.state.drop_worker(
+        session.worker_id,
+        "gagal kirim task",
+        2.0,
+        detail={"errno": 110, "exc_type": "TimeoutError", "exc_text": "timed out"},
+    )
+
+    dead = [
+        item
+        for item in read_events(server.out_dir / "events.jsonl")
+        if item["event"] == "worker_dead"
+    ]
+    assert len(dead) == 1
+    assert dead[0]["errno"] == 110
+    assert dead[0]["exc_type"] == "TimeoutError"
+    assert "peer" in dead[0]
+    assert "credits" in dead[0]
+    assert server.state.deaths == 1
+
+
+def test_requeue_mencatat_lama_percobaan(tmp_path: Path) -> None:
+    """UT-MST-13: `task_requeued` membawa lama percobaan sebelum dikembalikan."""
+    make_dataset(tmp_path, count=2)
+    clock = FakeClock(10.0)
+    server = MasterServer(make_config(tmp_path), barrier_timeout=1.0, clock=clock)
+    server.begin()
+    session = make_session()
+    server.state.register(session)
+    server.state.add_credits(session.worker_id, 1)
+    assert server.state.take(session.worker_id) is not None
+
+    clock.now = 25.0
+    server.state.drop_worker(session.worker_id, "heartbeat timeout", clock.now)
+
+    requeued = [
+        item
+        for item in read_events(server.out_dir / "events.jsonl")
+        if item["event"] == "task_requeued"
+    ]
+    assert len(requeued) == 1
+    assert requeued[0]["elapsed"] == 15.0
+
+
+def test_progress_line_memuat_ringkasan(tmp_path: Path) -> None:
+    """UT-MST-14: baris status memuat jumlah task, inflight, laju, dan Worker mati."""
+    make_dataset(tmp_path, count=3)
+    server = MasterServer(make_config(tmp_path), barrier_timeout=1.0)
+    server.begin()
+
+    line = server.progress_line()
+
+    assert "done 0/3" in line
+    assert "inflight 0" in line
+    assert "dead 0" in line

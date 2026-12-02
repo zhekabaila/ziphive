@@ -34,6 +34,10 @@ class MasterConfig:
     heartbeat_interval: float
     heartbeat_timeout: float
     max_attempts: int
+    # 0 berarti "sama dengan expect_workers"; nilai lebih kecil memperbolehkan run dimulai
+    # walau sebagian laptop belum siap (ADR-021).
+    min_workers: int = 0
+    max_concurrent_sends: int = constants.DEFAULT_MAX_CONCURRENT_SENDS
 
 
 @dataclass(frozen=True)
@@ -120,6 +124,12 @@ def _validate_master(config: MasterConfig) -> None:
         raise ConfigError("heartbeat_timeout harus lebih besar dari 0")
     if config.max_attempts < 1:
         raise ConfigError("max_attempts minimal 1")
+    if config.min_workers < 0:
+        raise ConfigError("min_workers tidak boleh negatif")
+    if config.min_workers > config.expect_workers:
+        raise ConfigError("min_workers tidak boleh melebihi expect_workers")
+    if config.max_concurrent_sends < 1:
+        raise ConfigError("max_concurrent_sends minimal 1")
 
 
 def _validate_worker(config: WorkerConfig) -> None:
@@ -160,6 +170,10 @@ def load_master_config(
         heartbeat_interval=_get_float(data, "heartbeat_interval"),
         heartbeat_timeout=_get_float(data, "heartbeat_timeout"),
         max_attempts=_get_int(data, "max_attempts"),
+        min_workers=int(data.get("min_workers", 0)),
+        max_concurrent_sends=int(
+            data.get("max_concurrent_sends", constants.DEFAULT_MAX_CONCURRENT_SENDS)
+        ),
     )
     _validate_master(config)
     return config

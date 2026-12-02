@@ -623,11 +623,17 @@ BLOCKS: list[tuple[str, Any]] = [
     (
         "table",
         {
-            "caption": "Tabel 3.2 Jenis Pesan pada Protokol Master-Worker Versi 2",
+            "caption": "Tabel 3.2 Jenis Pesan pada Protokol Master-Worker Versi 3",
             "widths": [900, 1900, 3200, 2700],
             "header": ["Arah", "Jenis", "Isi header", "Payload"],
             "rows": [
-                ["W ke M", "`REGISTER`", "worker_id, hostname, cores, procs, version", "tidak ada"],
+                [
+                    "W ke M",
+                    "`REGISTER`",
+                    "worker_id, hostname, cores, procs, version, "
+                    "cpu_logical, cpu_model, ram_total_mb, os, python",
+                    "tidak ada",
+                ],
                 [
                     "M ke W",
                     "`REGISTER_ACK`",
@@ -647,7 +653,12 @@ BLOCKS: list[tuple[str, Any]] = [
                     "task_id, ok, orig_size, comp_size, sha256_in, compute_sec",
                     "data terkompresi",
                 ],
-                ["W ke M", "`HEARTBEAT`", "ts, cpu_percent, mem_percent, inflight", "tidak ada"],
+                [
+                    "W ke M",
+                    "`HEARTBEAT`",
+                    "ts, cpu_percent, mem_percent, inflight, rss_mb",
+                    "tidak ada",
+                ],
                 ["M ke W", "`HEARTBEAT_ACK`", "ts", "tidak ada"],
                 ["M ke W", "`KILL`", "worker_id, reason", "tidak ada"],
                 ["M ke W", "`SHUTDOWN`", "reason", "tidak ada"],
@@ -661,7 +672,7 @@ BLOCKS: list[tuple[str, Any]] = [
         "Batas waktu dipakai pada seluruh operasi socket. "
         "Koneksi Worker diulang beberapa kali dengan jeda yang meningkat, pembacaan socket "
         "dibatasi 30 detik, interval heartbeat 2 detik, "
-        "dan batas tidak ada kabar 20 detik. Batas waktu tersebut membuat koneksi yang terputus "
+        "dan batas tidak ada kabar 60 detik. Batas waktu tersebut membuat koneksi yang terputus "
         "terdeteksi tanpa menggantungkan proses. Urutan pertukaran pesan pada satu run normal "
         "ditunjukkan pada Gambar 3.3.",
     ),

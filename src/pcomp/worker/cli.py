@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -73,18 +74,31 @@ def main(argv: list[str] | None = None) -> int:
     """Jalankan Worker sampai Master mengirim SHUTDOWN."""
     args = build_parser().parse_args(argv)
     try_print_banner(Path(args.group_config))
-    setup_logging(level=args.log_level)
     overrides = {key: getattr(args, key) for key in OVERRIDE_KEYS}
     try:
         config = load_worker_config(Path(args.config), overrides)
     except (FileNotFoundError, ConfigError) as exc:
+        setup_logging(level=args.log_level)
         print(f"WORKER GAGAL: {exc}", file=sys.stderr)
         return constants.EXIT_ERROR
+
+    # Log Worker disimpan sendiri agar penyebab putus tidak hilang saat terminal ditutup.
+    # Launcher laptop fisik sudah menyimpan seluruh stdout ke berkas yang sama, jadi ia
+    # menyalakan PCOMP_LOG_SUPPRESS_FILE untuk menghindari baris ganda (ADR-021).
+    log_file: Path | None = None
+    if not os.environ.get("PCOMP_LOG_SUPPRESS_FILE"):
+        log_file = Path("logs") / f"worker-{config.worker_id}.log"
+    setup_logging(
+        level=args.log_level,
+        log_file=log_file,
+        prefix=f"[{config.worker_id}]",
+    )
 
     client = WorkerClient(config, protocol_version=args.protocol_version)
     code = client.run()
     if code == constants.EXIT_OK:
         print(f"WORKER OK ({config.worker_id})")
     else:
-        print(f"WORKER FAILED ({config.worker_id})")
+        reason = getattr(client, "exit_reason", "") or "tanpa alasan"
+        print(f"WORKER FAILED ({config.worker_id}): {reason}")
     return code

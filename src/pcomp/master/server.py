@@ -9,7 +9,9 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import logging
+import queue
 import socket
+import sys
 import threading
 import time
 from collections.abc import Callable, Mapping
@@ -28,7 +30,8 @@ from pcomp.master.monitor import Monitor
 from pcomp.master.scheduler import Scheduler, build_scheduler, imbalance_factor
 from pcomp.metrics.events import EventLog
 from pcomp.metrics.system import Sample, SystemLog, SystemSampler
-from pcomp.net import close_quietly, recv_msg, send_msg
+from pcomp.net import close_quietly, recv_msg, send_msg, tune_socket
+from pcomp.nodeinfo import format_ram
 from pcomp.protocol import (
     ErrorCode,
     MessageType,
@@ -42,6 +45,16 @@ from pcomp.tasks import Task, TaskState, TaskTable
 logger = logging.getLogger(__name__)
 
 
+def describe_error(exc: BaseException) -> dict[str, Any]:
+    """Ringkasan galat untuk `events.jsonl`: tipe, pesan, dan errno bila ada."""
+    errno_value = getattr(exc, "errno", None)
+    return {
+        "exc_type": type(exc).__name__,
+        "exc_text": str(exc),
+        "errno": int(errno_value) if isinstance(errno_value, int) else None,
+    }
+
+
 class WorkerRejected(Exception):
     """REGISTER ditolak; `code` dipakai pada pesan ERROR."""
 
@@ -49,6 +62,16 @@ class WorkerRejected(Exception):
         super().__init__(message)
         self.code = code
         self.message = message
+
+
+@dataclass(frozen=True)
+class Outgoing:
+    """Satu frame yang menunggu dikirim thread pengirim milik sesi."""
+
+    header: dict[str, Any]
+    payload: bytes = b""
+    task: Task | None = None
+    kind: str = "data"
 
 
 @dataclass
@@ -59,7 +82,6 @@ class WorkerSession:
     hostname: str
     procs: int
     sock: socket.socket
-    send_lock: threading.Lock = field(default_factory=threading.Lock)
     credits: int = 0
     inflight: int = 0
     tasks_done: int = 0
@@ -68,6 +90,18 @@ class WorkerSession:
     shutdown_sent: bool = False
     last_seen: float = 0.0
     dead: bool = False
+    # Spesifikasi mesin dan alamat peer dari REGISTER/accept (ADR-021).
+    addr: str = ""
+    cores: int = 0
+    cpu_logical: int = 0
+    cpu_model: str = ""
+    ram_total_mb: int = 0
+    os_name: str = ""
+    python: str = ""
+    # Antrean keluar dan thread pengirim: pembacaan pesan tidak pernah terhalang oleh
+    # pengiriman chunk 4 MiB (ADR-021).
+    outbox: queue.Queue[Outgoing | None] = field(default_factory=queue.Queue)
+    sender: threading.Thread | None = None
 
 
 def is_valid_result(task: Task, header: Mapping[str, Any], payload: bytes) -> bool:
@@ -110,6 +144,8 @@ class MasterState:
         self._sessions: dict[str, WorkerSession] = {}
         self._registered: list[WorkerSession] = []
         self._known_ids: set[str] = set()
+        # Jumlah Worker yang ditutup Master pada run ini (heartbeat, kirim gagal, putus).
+        self.deaths = 0
         # Worker yang dimatikan Master pada run ini (E5) tidak boleh mendaftar lagi
         # sampai run berakhir, agar jumlah Worker pada run tetap sesuai konfigurasi.
         self._killed_ids: set[str] = set()
@@ -258,17 +294,35 @@ class MasterState:
             )
         return "failed"
 
-    def drop_worker(self, worker_id: str, reason: str, now: float) -> list[Task]:
-        """Tutup Worker, catat `worker_dead`, dan requeue task miliknya."""
+    def drop_worker(
+        self,
+        worker_id: str,
+        reason: str,
+        now: float,
+        detail: Mapping[str, Any] | None = None,
+    ) -> list[Task]:
+        """Tutup Worker, catat `worker_dead`, dan requeue task miliknya.
+
+        `detail` membawa bukti tambahan (errno, tipe exception, fase, alamat peer) agar
+        penyebab kematian dapat dibaca dari `events.jsonl` (ADR-021).
+        """
         with self._lock:
             session = self._sessions.pop(worker_id, None)
             if session is None:
                 return []
             session.dead = True
             inflight = session.inflight
+            credits = session.credits
+            peer = session.addr
             scheduler = self.scheduler
+            self.deaths += 1
         close_quietly(session.sock)
-        self.events.emit("worker_dead", worker_id=worker_id, reason=reason, inflight=inflight)
+        extra = dict(detail or {})
+        extra.setdefault("peer", peer)
+        extra.setdefault("credits", credits)
+        self.events.emit(
+            "worker_dead", worker_id=worker_id, reason=reason, inflight=inflight, **extra
+        )
         scheduler.on_worker_dead(worker_id)
         outcomes = self.table.requeue_from(
             worker_id, now=now, max_attempts=self.max_attempts, reason=reason
@@ -283,6 +337,7 @@ class MasterState:
                     worker_id=worker_id,
                     attempts=task.attempts,
                     reason=reason,
+                    elapsed=task.last_elapsed,
                 )
                 requeued.append(task)
             else:
@@ -382,6 +437,13 @@ class MasterServer:
         self.port = config.port
         self.last_error: str | None = None
         self.metrics: dict[str, Any] = {}
+        # Barrier boleh dimulai lebih awal dari expect_workers bila `min_workers` diisi.
+        self.expected_workers = config.min_workers or config.expect_workers
+        # Batasi kiriman besar yang berjalan serentak agar sembilan chunk 4 MiB tidak
+        # berebut bandwidth hotspot sekaligus (ADR-021).
+        self._send_slots = threading.Semaphore(max(1, config.max_concurrent_sends))
+        self._bytes_sent = 0
+        self._progress_thread: threading.Thread | None = None
         self.monitor = Monitor(
             self.state,
             timeout=config.heartbeat_timeout,
@@ -412,21 +474,53 @@ class MasterServer:
             if self.state.started:
                 return
             self.state.begin()
+            sessions = self.state.sessions()
             self.events.emit(
                 "run_started",
                 tasks=len(self.tasks),
                 expect_workers=self.config.expect_workers,
-                workers=len(self.state.sessions()),
+                workers=len(sessions),
+                worker_ids=sorted(item.worker_id for item in sessions),
             )
+            self._log_node_table(sessions)
             logger.info(
                 "Mulai memproses %s task dengan %s Worker",
                 len(self.tasks),
-                len(self.state.sessions()),
+                len(sessions),
             )
-            for session in self.state.sessions():
+            for session in sessions:
                 self._dispatch(session)
         if self.state.all_finished():
             self._maybe_finish()
+
+    def _log_node_table(self, sessions: list[WorkerSession]) -> None:
+        """Cetak tabel spesifikasi node sekali saat run dimulai (ADR-021)."""
+        header = f"{'ID':<12} {'IP':<15} {'HOST':<24} {'CORE':>4} {'RAM':>8}  {'OS':<16} STATUS"
+        logger.info("Daftar Worker:\n%s", header)
+        total_cores = 0
+        total_logical = 0
+        total_ram = 0
+        for session in sorted(sessions, key=lambda item: item.worker_id):
+            total_cores += session.cores
+            total_logical += session.cpu_logical
+            total_ram += session.ram_total_mb
+            logger.info(
+                "%-12s %-15s %-24s %4d %8s  %-16s %s",
+                session.worker_id,
+                session.addr.split(":")[0] if session.addr else "-",
+                session.hostname[:24],
+                session.cores,
+                format_ram(session.ram_total_mb),
+                session.os_name[:16] or "-",
+                "siap",
+            )
+        logger.info(
+            "Total %d Worker, %d core fisik (%d logis), jumlah RAM dilaporkan %s",
+            len(sessions),
+            total_cores,
+            total_logical,
+            format_ram(total_ram),
+        )
 
     def run(self) -> int:
         """Jalankan Master sampai semua task selesai, barrier habis, atau semua Worker mati."""
@@ -435,8 +529,10 @@ class MasterServer:
         self.monitor.start()
         self.system_sampler.sample_once()
         self.system_sampler.start()
+        self._start_progress()
         deadline = time.monotonic() + self.barrier_timeout
         empty_since: float | None = None
+        last_barrier_log = 0.0
         try:
             while not self._stop.is_set():
                 self._accept_once()
@@ -455,20 +551,33 @@ class MasterServer:
                     for session in self.state.sessions():
                         self._dispatch(session)
                     continue
-                if len(self.state.sessions()) >= self.config.expect_workers:
+                present = len(self.state.sessions())
+                if present >= self.expected_workers:
                     self.begin()
                 elif time.monotonic() >= deadline:
-                    if not self.state.sessions():
+                    if not present:
                         self.last_error = "tidak ada Worker terdaftar sebelum batas barrier"
                         logger.error(self.last_error)
                         return constants.EXIT_ERROR
                     logger.warning("Barrier habis; mulai dengan Worker yang tersedia")
                     self.begin()
+                elif time.monotonic() - last_barrier_log >= 5.0:
+                    # Hitung mundur agar operator tahu apakah run menunggu laptop yang
+                    # belum menyala atau memang macet (ADR-021).
+                    last_barrier_log = time.monotonic()
+                    remaining = max(0, int(deadline - time.monotonic()))
+                    logger.info(
+                        "Menunggu %d Worker, %d hadir, %d dtk tersisa",
+                        self.expected_workers,
+                        present,
+                        remaining,
+                    )
             if self.state.started:
                 self.finalize()
             return constants.EXIT_OK if self._exit_ok() else constants.EXIT_ERROR
         finally:
             self.monitor.stop()
+            self._stop_progress()
             self.system_sampler.stop()
             self.system.close()
             self._stop.set()
@@ -481,6 +590,47 @@ class MasterServer:
     def _exit_ok(self) -> bool:
         counts = self.state.table.counts()
         return counts["FAILED"] == 0 and counts["PENDING"] == 0 and counts["ASSIGNED"] == 0
+
+    # -- baris status hidup ---------------------------------------------
+    def _start_progress(self) -> None:
+        """Mulai baris status 1 Hz bila keluaran menuju terminal."""
+        if not sys.stdout.isatty():
+            return
+        self._progress_thread = threading.Thread(
+            target=self._progress_loop, name="progress", daemon=True
+        )
+        self._progress_thread.start()
+
+    def _stop_progress(self) -> None:
+        """Hentikan baris status dan pindah ke baris baru."""
+        thread = self._progress_thread
+        if thread is None:
+            return
+        thread.join(timeout=2.0)
+        self._progress_thread = None
+        if sys.stdout.isatty():
+            sys.stdout.write("\n")
+            sys.stdout.flush()
+
+    def progress_line(self) -> str:
+        """Satu baris ringkas: selesai, inflight, laju kirim, waktu, Worker mati."""
+        counts = self.state.table.counts()
+        done = counts["DONE"] + counts["FAILED"]
+        inflight = sum(session.inflight for session in self.state.sessions())
+        elapsed = self.state.elapsed()
+        rate = (self._bytes_sent / constants.MIB / elapsed) if elapsed > 0 else 0.0
+        minutes, seconds = divmod(int(elapsed), 60)
+        return (
+            f"done {done}/{len(self.tasks)} · inflight {inflight} · "
+            f"{rate:.1f} MB/s · {minutes:02d}:{seconds:02d} · dead {self.state.deaths}"
+        )
+
+    def _progress_loop(self) -> None:
+        while not self._stop.wait(constants.PROGRESS_INTERVAL_SEC):
+            if not self.state.started:
+                continue
+            sys.stdout.write("\r" + self.progress_line())
+            sys.stdout.flush()
 
     def _open_listener(self) -> None:
         listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -498,9 +648,10 @@ class MasterServer:
             client, address = self._listener.accept()
         except (TimeoutError, OSError):
             return
+        tune_socket(client)
         thread = threading.Thread(
             target=self.serve_connection,
-            args=(client,),
+            args=(client, address),
             name=f"worker-{address[0]}:{address[1]}",
             daemon=True,
         )
@@ -516,10 +667,16 @@ class MasterServer:
             thread.join(remaining)
 
     # -- satu koneksi Worker --------------------------------------------
-    def serve_connection(self, sock: socket.socket) -> None:
-        """Layani satu Worker sampai SHUTDOWN, BYE, atau koneksi putus."""
+    def serve_connection(self, sock: socket.socket, address: tuple[str, int] | None = None) -> None:
+        """Layani satu Worker sampai SHUTDOWN, BYE, atau koneksi putus.
+
+        Thread ini hanya membaca pesan dan menjadwalkan pekerjaan. Semua pengiriman
+        dilakukan thread pengirim milik sesi, sehingga `last_seen` tetap diperbarui dan
+        heartbeat tetap terbaca walau satu chunk 4 MiB sedang dikirim (ADR-021).
+        """
         session: WorkerSession | None = None
         bye_received = False
+        peer = f"{address[0]}:{address[1]}" if address is not None else ""
         try:
             sock.settimeout(constants.DEFAULT_SOCKET_TIMEOUT)
             frame = recv_msg(sock)
@@ -537,7 +694,7 @@ class MasterServer:
                 self._send_error(sock, ErrorCode.BAD_FRAME, "pesan pertama harus REGISTER")
                 return
 
-            session = self._register(sock, frame.header)
+            session = self._register(sock, frame.header, peer)
             self._dispatch(session)
 
             while True:
@@ -545,7 +702,13 @@ class MasterServer:
                 # tidak ditutup mendadak dan frame SHUTDOWN tidak hilang karena RST.
                 if self._stop.is_set() and not session.shutdown_sent:
                     break
-                frame = recv_msg(sock)
+                try:
+                    frame = recv_msg(sock)
+                except ConnectionError:
+                    # Setelah SHUTDOWN, Worker menutup socket tanpa BYE; itu normal.
+                    if self._stop.is_set() or session.shutdown_sent:
+                        break
+                    raise
                 try:
                     msg_type = validate_message(frame.header)
                 except ProtocolError as exc:
@@ -561,8 +724,9 @@ class MasterServer:
                     self._maybe_finish()
                 elif msg_type is MessageType.HEARTBEAT:
                     self._record_usage(session, frame.header)
-                    with session.send_lock:
-                        send_msg(sock, make_header(MessageType.HEARTBEAT_ACK, ts=self.clock()))
+                    session.outbox.put(
+                        Outgoing(make_header(MessageType.HEARTBEAT_ACK, ts=self.clock()))
+                    )
                 elif msg_type is MessageType.BYE:
                     bye_received = True
                     break
@@ -575,8 +739,11 @@ class MasterServer:
             self._send_error(sock, exc.code, exc.message)
         except (ConnectionError, OSError, ProtocolError) as exc:
             logger.warning("koneksi Worker berakhir: %s", exc)
+            if session is not None and not session.dead:
+                self._drop_with_detail(session, "koneksi putus", describe_error(exc))
         finally:
             if session is not None:
+                self._stop_sender(session)
                 if not bye_received and not session.dead:
                     dropped = self.state.drop_worker(
                         session.worker_id, "koneksi putus", self.clock()
@@ -600,6 +767,93 @@ class MasterServer:
                 self.events.emit("worker_disconnected", worker_id=session.worker_id)
             close_quietly(sock)
 
+    # -- pengirim per sesi ----------------------------------------------
+    def _start_sender(self, session: WorkerSession) -> None:
+        """Jalankan thread pengirim untuk sesi ini."""
+        if session.sender is not None:
+            return
+        session.sender = threading.Thread(
+            target=self._sender_loop,
+            args=(session,),
+            name=f"sender-{session.worker_id}",
+            daemon=True,
+        )
+        session.sender.start()
+
+    def _stop_sender(self, session: WorkerSession) -> None:
+        """Hentikan thread pengirim tanpa menunggu kiriman yang tersumbat lama."""
+        session.outbox.put(None)
+        thread = session.sender
+        if thread is not None:
+            thread.join(timeout=1.0)
+            session.sender = None
+
+    def _sender_loop(self, session: WorkerSession) -> None:
+        """Kirim antrean keluar sesi; kegagalan kirim menutup sesi dengan bukti lengkap."""
+        while True:
+            item = session.outbox.get()
+            if item is None:
+                return
+            if session.dead:
+                return
+            big = len(item.payload) >= constants.MIB
+            if big:
+                self._send_slots.acquire()
+            started = time.monotonic()
+            try:
+                send_msg(session.sock, item.header, item.payload)
+            except (ConnectionError, OSError) as exc:
+                elapsed = time.monotonic() - started
+                logger.warning(
+                    "gagal mengirim %s ke %s setelah %.1f dtk: %s",
+                    item.kind,
+                    session.worker_id,
+                    elapsed,
+                    exc,
+                )
+                detail = describe_error(exc)
+                detail.update(
+                    phase="send",
+                    kind=item.kind,
+                    elapsed_send=round(elapsed, 3),
+                )
+                self._drop_with_detail(session, "gagal kirim task", detail)
+                return
+            finally:
+                if big:
+                    self._send_slots.release()
+            elapsed = time.monotonic() - started
+            # Kiriman yang berhasil juga menandakan Worker hidup, bukan hanya pesan masuk.
+            self.state.touch(session.worker_id)
+            if item.kind == "task":
+                self._bytes_sent += len(item.payload)
+                if item.task is not None:
+                    self.events.emit(
+                        "task_assigned",
+                        task_id=item.task.task_id,
+                        worker_id=session.worker_id,
+                        size=len(item.payload),
+                    )
+            if elapsed >= constants.SLOW_SEND_WARN_SEC:
+                logger.warning(
+                    "kirim %s ke %s lambat: %.1f dtk (%d byte)",
+                    item.kind,
+                    session.worker_id,
+                    elapsed,
+                    len(item.payload),
+                )
+
+    def _drop_with_detail(
+        self, session: WorkerSession, reason: str, detail: Mapping[str, Any]
+    ) -> None:
+        """Tutup sesi lewat `drop_worker` lalu tawarkan task ke Worker lain."""
+        if session.dead:
+            return
+        dropped = self.state.drop_worker(session.worker_id, reason, self.clock(), detail=detail)
+        if dropped:
+            for other in self.state.sessions():
+                self._dispatch(other)
+
     def _record_usage(self, session: WorkerSession, header: Mapping[str, Any]) -> None:
         """Catat CPU dan memori yang dilaporkan Worker ke `system.csv` (P7-T1)."""
         self.system.write(
@@ -614,27 +868,37 @@ class MasterServer:
             )
         )
 
-    def _register(self, sock: socket.socket, header: Mapping[str, Any]) -> WorkerSession:
+    def _register(
+        self, sock: socket.socket, header: Mapping[str, Any], peer: str = ""
+    ) -> WorkerSession:
         session = WorkerSession(
             worker_id=str(header["worker_id"]),
             hostname=str(header["hostname"]),
             procs=int(header["procs"]),
             sock=sock,
+            addr=peer,
+            cores=int(header.get("cores", 0)),
+            cpu_logical=int(header.get("cpu_logical", 0)),
+            cpu_model=str(header.get("cpu_model", "")),
+            ram_total_mb=int(header.get("ram_total_mb", 0)),
+            os_name=str(header.get("os", "")),
+            python=str(header.get("python", "")),
         )
         self.state.register(session)
-        with session.send_lock:
-            send_msg(
-                sock,
-                make_header(
-                    MessageType.REGISTER_ACK,
-                    accepted=True,
-                    reason="",
-                    heartbeat_interval=self.config.heartbeat_interval,
-                    algo=self.config.algo,
-                    level=self.config.level,
-                ),
-            )
-        if len(self.state.sessions()) >= self.config.expect_workers:
+        send_msg(
+            sock,
+            make_header(
+                MessageType.REGISTER_ACK,
+                accepted=True,
+                reason="",
+                heartbeat_interval=self.config.heartbeat_interval,
+                algo=self.config.algo,
+                level=self.config.level,
+            ),
+        )
+        # Thread pengirim dimulai setelah ACK agar urutan REGISTER_ACK -> TASK terjaga.
+        self._start_sender(session)
+        if len(self.state.sessions()) >= self.expected_workers:
             self.begin()
         return session
 
@@ -658,9 +922,10 @@ class MasterServer:
 
     # -- dispatch dan penyelesaian --------------------------------------
     def _dispatch(self, session: WorkerSession) -> None:
+        """Ambil task sesuai credit lalu titipkan ke antrean keluar sesi."""
         if not self.state.started:
             return
-        while not self._stop.is_set():
+        while not self._stop.is_set() and not session.dead:
             task = self.state.take(session.worker_id)
             if task is None:
                 return
@@ -690,27 +955,7 @@ class MasterServer:
                 orig_size=len(data),
                 sha256=digest,
             )
-            try:
-                with session.send_lock:
-                    send_msg(session.sock, header, data)
-            except OSError as exc:
-                logger.warning(
-                    "gagal mengirim task %s ke %s: %s", task.task_id, session.worker_id, exc
-                )
-                self.state.table.requeue_task(
-                    task.task_id,
-                    now=self.clock(),
-                    max_attempts=self.config.max_attempts,
-                    reason="gagal kirim task",
-                )
-                self.state.drop_worker(session.worker_id, "gagal kirim task", self.clock())
-                return
-            self.events.emit(
-                "task_assigned",
-                task_id=task.task_id,
-                worker_id=session.worker_id,
-                size=len(data),
-            )
+            session.outbox.put(Outgoing(header=header, payload=data, task=task, kind="task"))
 
     def _maybe_inject_kills(self) -> None:
         """Kirim `KILL` ke sejumlah Worker setelah ambang fraksi tercapai (E5 fisik).
@@ -742,14 +987,16 @@ class MasterServer:
                     pid=0,
                     reason="master-kill",
                 )
-                with session.send_lock, contextlib.suppress(OSError):
-                    send_msg(
-                        session.sock,
-                        make_header(
-                            MessageType.KILL,
-                            worker_id=session.worker_id,
-                            reason="master-kill",
-                        ),
+                with contextlib.suppress(OSError):
+                    session.outbox.put(
+                        Outgoing(
+                            make_header(
+                                MessageType.KILL,
+                                worker_id=session.worker_id,
+                                reason="master-kill",
+                            ),
+                            kind="kill",
+                        )
                     )
                 logger.warning(
                     "KILL dikirim ke %s setelah %s/%s task selesai (E5)",
@@ -766,15 +1013,13 @@ class MasterServer:
                 return
             self._finished = True
         for session in self.state.sessions():
-            with session.send_lock:
-                try:
-                    send_msg(
-                        session.sock,
-                        make_header(MessageType.SHUTDOWN, reason="semua task selesai"),
-                    )
-                    session.shutdown_sent = True
-                except OSError:
-                    session.shutdown_sent = False
+            session.outbox.put(
+                Outgoing(
+                    make_header(MessageType.SHUTDOWN, reason="semua task selesai"),
+                    kind="shutdown",
+                )
+            )
+            session.shutdown_sent = True
         self._stop.set()
 
     def finalize(self) -> None:
@@ -812,6 +1057,13 @@ class MasterServer:
                     "tasks_done": 0,
                     "tasks_failed": 0,
                     "busy_sec": 0.0,
+                    "cores": session.cores,
+                    "cpu_logical": session.cpu_logical,
+                    "cpu_model": session.cpu_model,
+                    "ram_total_mb": session.ram_total_mb,
+                    "os": session.os_name,
+                    "python": session.python,
+                    "peer": session.addr,
                 },
             )
             row["tasks_done"] += session.tasks_done
@@ -828,7 +1080,9 @@ class MasterServer:
             "chunk_mb": self.config.chunk_mb,
             "repeat": self.config.repeat,
             "scheduler": self.scheduler.name,
+            "protocol_version": constants.PROTOCOL_VERSION,
             "workers": len(worker_stats),
+            "worker_deaths": self.state.deaths,
             "worker_stats": worker_stats,
             "tasks": len(self.tasks),
             "tasks_ok": counts["DONE"],

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from pcomp import constants
 from pcomp.config import ConfigError, load_master_config, load_toml, load_worker_config
 
 
@@ -38,9 +39,11 @@ def test_master_defaults_from_repo(repo_root: Path) -> None:
     assert config.scheduler == "dynamic"
     assert config.expect_workers == 9
     assert config.heartbeat_interval == 2.0
-    # ADR-018: node fisik memakai 20 s agar pengiriman chunk 4 MiB tidak dianggap Worker mati.
-    assert config.heartbeat_timeout == 20.0
+    # ADR-021: 60 dtk = 2 x batas satu pengiriman; Master punya thread pengirim terpisah.
+    assert config.heartbeat_timeout == 60.0
     assert config.max_attempts == 5
+    assert config.min_workers == 0
+    assert config.max_concurrent_sends == 4
 
 
 def test_worker_defaults_from_repo(repo_root: Path) -> None:
@@ -99,11 +102,16 @@ def test_wrong_type_rejected(repo_root: Path) -> None:
 
 
 def test_worker_socket_timeout_dari_repo(repo_root: Path) -> None:
-    """UT-CFG-03: batas tunggu socket Worker 30 detik, lebih longgar dari heartbeat Master."""
+    """UT-CFG-03: batas kirim Master tidak boleh melebihi heartbeat timeout (ADR-021).
+
+    Sejak Master memakai thread pengirim terpisah, pembacaan pesan tidak terhalang kiriman
+    payload; yang wajib dijaga adalah anggaran timeout: satu kiriman harus selesai jauh
+    sebelum Worker dinyatakan mati.
+    """
     config = load_worker_config(repo_root / "config" / "worker.toml")
     assert config.socket_timeout == 30.0
     master = load_master_config(repo_root / "config" / "master.toml")
-    assert config.socket_timeout > master.heartbeat_timeout
+    assert master.heartbeat_timeout >= 2 * constants.DEFAULT_SOCKET_TIMEOUT
 
 
 def test_worker_socket_timeout_override_cli(repo_root: Path) -> None:
@@ -121,3 +129,15 @@ def test_worker_socket_timeout_tidak_valid_ditolak(repo_root: Path) -> None:
             load_worker_config(
                 repo_root / "config" / "worker.toml", overrides={"socket_timeout": value}
             )
+
+
+def test_min_workers_dan_batas_kirim(repo_root: Path) -> None:
+    """UT-CFG-06: `min_workers` tidak boleh melebihi kuota dan batas kirim minimal 1."""
+    config = load_master_config(repo_root / "config" / "master.toml", overrides={"min_workers": 5})
+    assert config.min_workers == 5
+    with pytest.raises(ConfigError):
+        load_master_config(repo_root / "config" / "master.toml", overrides={"min_workers": 10})
+    with pytest.raises(ConfigError):
+        load_master_config(
+            repo_root / "config" / "master.toml", overrides={"max_concurrent_sends": 0}
+        )

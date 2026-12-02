@@ -29,7 +29,7 @@ class VersionMismatchError(ProtocolError):
 
 
 class MessageType(StrEnum):
-    """Tipe pesan yang diizinkan protokol versi 2."""
+    """Tipe pesan yang diizinkan protokol versi 3."""
 
     REGISTER = "REGISTER"
     REGISTER_ACK = "REGISTER_ACK"
@@ -97,6 +97,12 @@ REQUIRED_FIELDS: dict[MessageType, dict[str, Validator]] = {
         "cores": _is_int,
         "procs": _is_int,
         "version": _is_int_or_str,
+        # Versi 3: spesifikasi mesin untuk tabel node Master (ADR-021).
+        "cpu_logical": _is_int,
+        "cpu_model": _is_str,
+        "ram_total_mb": _is_int,
+        "os": _is_str,
+        "python": _is_str,
     },
     MessageType.REGISTER_ACK: {
         "accepted": _is_bool,
@@ -135,6 +141,12 @@ REQUIRED_FIELDS: dict[MessageType, dict[str, Validator]] = {
     MessageType.BYE: {"worker_id": _is_str},
     MessageType.ERROR: {"code": _is_str, "message": _is_str},
     MessageType.KILL: {"worker_id": _is_str, "reason": _is_str},
+}
+
+# Field tambahan yang boleh ada; bila dikirim, tipenya tetap diperiksa (PROTOCOL.md aturan 9).
+OPTIONAL_FIELDS: dict[MessageType, dict[str, Validator]] = {
+    # Versi 3: RSS proses Worker agar `system.csv` tidak selalu 0,0 (ADR-021).
+    MessageType.HEARTBEAT: {"rss_mb": _is_number},
 }
 
 
@@ -221,6 +233,10 @@ def validate_message(
         if field not in header:
             raise BadFrameError(f"field '{field}' wajib ada pada {msg_type.value}")
         if not validator(header[field]):
+            raise BadFrameError(f"field '{field}' tidak valid pada {msg_type.value}")
+
+    for field, validator in OPTIONAL_FIELDS.get(msg_type, {}).items():
+        if field in header and not validator(header[field]):
             raise BadFrameError(f"field '{field}' tidak valid pada {msg_type.value}")
 
     if msg_type is MessageType.REQUEST and header["credits"] <= 0:
