@@ -131,7 +131,7 @@ tests/integration/    test dengan proses dan socket nyata
 scripts/              gate, e2e, check_node, launch_workers, pack_source, run_experiments,
                       bootstrap_node, start_worker, start_master, node_common
 config/               group.toml, master.toml, worker.toml, nodes.toml
-docs/                 CODE_GUIDE.md, ANALYSIS.md, phase-logs/, evidence/
+docs/                 CODE_GUIDE.md, ANALYSIS.md, phase-logs/, evidence/, panduan-lengkap/
 results/              raw/, summary.csv, summary_agg.csv, figures/, dev/ (hasil sim)
 data/                 dataset (tidak masuk repo)
 output/               keluaran run (tidak masuk repo)
@@ -222,6 +222,7 @@ Keluaran terakhir: 45 run (E1 3, E2 12, E3 3, E4 6, E5 6, E6 15), seluruhnya `VE
 | `docs/CODE_GUIDE.md` | panduan kode per modul dan perintah |
 | `docs/ANALYSIS.md` | analisis hasil eksperimen |
 | `docs/DEMO_SCRIPT.md` | naskah video demo maksimal 5 menit dan checklist rekaman |
+| [`docs/panduan-lengkap/`](docs/panduan-lengkap/README.md) | panduan lengkap 17 bab: arsitektur, protokol, alur, load balancing, fault tolerance, hasil, deploy, troubleshooting |
 | `SUBMISSION.md` | isi paket pengumpulan |
 
 ## Paket pengumpulan
