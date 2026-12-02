@@ -23,8 +23,7 @@ output/
 reports/
 
 # Hasil eksperimen algoritma sim (bukan data resmi, PLAN.md Fase 7)
-results/dev/
-results/archive/
+results/
 
 # Berkas runtime launcher laptop fisik (PLAN.md Fase 11): ingatan operator dan log Worker
 config/worker.local.toml
@@ -35,3 +34,9 @@ logs/
 
 # Dokumentasi
 docs/
+
+# Abaikan semua file .md di seluruh folder
+*.md
+
+# Kecualikan file README.md di folder utama (root)
+!README.md

@@ -1,2 +1,0 @@
-exp,run_id,rep,mode,workers,procs,scheduler,kill_workers,algo,level,chunk_mb,repeat,total_mb,tasks,time_s,throughput_mbs,ratio,speedup_seq,speedup_rel,efficiency,imbalance,cpu_avg_master,cpu_avg_workers,mem_avg_master,mem_avg_workers,detect_s,recovery_s,retried_tasks,verify_ok,started_at
-E3,E3-w9-p1-dynamic-r1-20261124T184818968626,1,distributed,9,1,dynamic,0,lzma,6,4,1,1024.001431,257,33.394283,30.663974,2.631664,2.325268,,0.258363,1.061964,8.94,3.1844155844155844,0.6292942592075893,0.716493129386388,,,0,True,2026-11-24T18:48:19+00:00
